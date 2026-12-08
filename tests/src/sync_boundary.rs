@@ -81,3 +81,15 @@ pub fn fill(slot: &OnceLock<u64>, value: u64) -> bool {
 pub fn empty_slot() -> OnceLock<u64> {
     OnceLock::new()
 }
+
+/// A type that holds itself through the boundary types, as ferrosa's cache directory does.
+/// Lean rejects a recursive type nested inside an opaque type constructor, so this checks
+/// that the boundary types unfold to carriers that do not mention their parameters.
+pub struct Node {
+    pub next: OnceLock<std::sync::Arc<Node>>,
+    pub spare: Mutex<Option<Box<Node>>>,
+}
+
+pub fn has_next(node: &Node) -> bool {
+    node.next.get().is_some()
+}

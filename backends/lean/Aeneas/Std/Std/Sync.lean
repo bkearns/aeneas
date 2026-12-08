@@ -12,6 +12,13 @@ proves nothing about the synchronisation itself: what a lock protects, what an a
 counted, or whether a `OnceLock` was filled. Those properties stay outside the extraction,
 as they did when these were `sorry`.
 
+Each type is a definition that unfolds to an opaque carrier that does not mention its type
+parameters, for example `OnceLock T := OnceLockState`. A Rust type can hold itself through
+these (`Node` holding `OnceLock<Arc<Node>>`), and Lean's kernel rejects a recursive type that
+occurs inside an opaque type constructor. Unfolding to a carrier keeps such types legal. The
+cost is that `Mutex T` and `Mutex U` are the same Lean type. That loses typing, not
+soundness: no operation says anything about the value inside.
+
 The one exception is `Debug` for `PoisonError`, modelled like every other `Debug` impl here. What changes is that the code around them elaborates
 and can be reasoned about on its own terms.
 -/
@@ -35,14 +42,26 @@ inductive core.sync.atomic.Ordering where
 | AcqRel : core.sync.atomic.Ordering
 | SeqCst : core.sync.atomic.Ordering
 
-@[rust_type "core::sync::atomic::private::Align1"]
-noncomputable opaque core.sync.atomic.private.Align1 (T : Type) : Type
+/-- The state behind `core::sync::atomic::private::Align1`. It does not mention the type parameters: see the
+module note on nested inductives. -/
+opaque core.sync.atomic.private.Align1State : Type
 
-@[rust_type "core::sync::atomic::private::Align8"]
-noncomputable opaque core.sync.atomic.private.Align8 (T : Type) : Type
+@[expose, rust_type "core::sync::atomic::private::Align1" (body := .opaque)]
+def core.sync.atomic.private.Align1 (_T : Type) : Type := core.sync.atomic.private.Align1State
 
-@[rust_type "core::sync::atomic::Atomic"]
-noncomputable opaque core.sync.atomic.Atomic (T : Type) (Storage : Type) : Type
+/-- The state behind `core::sync::atomic::private::Align8`. It does not mention the type parameters: see the
+module note on nested inductives. -/
+opaque core.sync.atomic.private.Align8State : Type
+
+@[expose, rust_type "core::sync::atomic::private::Align8" (body := .opaque)]
+def core.sync.atomic.private.Align8 (_T : Type) : Type := core.sync.atomic.private.Align8State
+
+/-- The state behind `core::sync::atomic::Atomic`. It does not mention the type parameters: see the
+module note on nested inductives. -/
+opaque core.sync.atomic.AtomicState : Type
+
+@[expose, rust_type "core::sync::atomic::Atomic" (body := .opaque)]
+def core.sync.atomic.Atomic (_T : Type) (_Storage : Type) : Type := core.sync.atomic.AtomicState
 
 /-- `Atomic<bool>`. -/
 abbrev core.sync.atomic.AtomicBoolModel :=
@@ -136,14 +155,26 @@ opaque core.sync.atomic.AtomicUsizeAlign8Usize.fetch_sub :
 
 /-! ## Locks -/
 
-@[rust_type "std::sync::poison::PoisonError"]
-noncomputable opaque std.sync.poison.PoisonError (T : Type) : Type
+/-- The state behind `std::sync::poison::PoisonError`. It does not mention the type parameters: see the
+module note on nested inductives. -/
+opaque std.sync.poison.PoisonErrorState : Type
 
-@[rust_type "std::sync::poison::mutex::Mutex"]
-noncomputable opaque std.sync.poison.mutex.Mutex (T : Type) : Type
+@[expose, rust_type "std::sync::poison::PoisonError" (body := .opaque)]
+def std.sync.poison.PoisonError (_T : Type) : Type := std.sync.poison.PoisonErrorState
 
-@[rust_type "std::sync::poison::mutex::MutexGuard"]
-noncomputable opaque std.sync.poison.mutex.MutexGuard (T : Type) : Type
+/-- The state behind `std::sync::poison::mutex::Mutex`. It does not mention the type parameters: see the
+module note on nested inductives. -/
+opaque std.sync.poison.mutex.MutexState : Type
+
+@[expose, rust_type "std::sync::poison::mutex::Mutex" (body := .opaque)]
+def std.sync.poison.mutex.Mutex (_T : Type) : Type := std.sync.poison.mutex.MutexState
+
+/-- The state behind `std::sync::poison::mutex::MutexGuard`. It does not mention the type parameters: see the
+module note on nested inductives. -/
+opaque std.sync.poison.mutex.MutexGuardState : Type
+
+@[expose, rust_type "std::sync::poison::mutex::MutexGuard" (body := .opaque)]
+def std.sync.poison.mutex.MutexGuard (_T : Type) : Type := std.sync.poison.mutex.MutexGuardState
 
 @[rust_fun "std::sync::poison::mutex::{std::sync::poison::mutex::Mutex<@T>}::new"]
 opaque std.sync.poison.mutex.Mutex.new {T : Type} : T → Result (std.sync.poison.mutex.Mutex T)
@@ -165,14 +196,26 @@ opaque std.sync.poison.mutex.MutexGuard.deref_mut {T : Type} :
   std.sync.poison.mutex.MutexGuard T →
     Result (T × (T → std.sync.poison.mutex.MutexGuard T))
 
-@[rust_type "std::sync::poison::rwlock::RwLock"]
-noncomputable opaque std.sync.poison.rwlock.RwLock (T : Type) : Type
+/-- The state behind `std::sync::poison::rwlock::RwLock`. It does not mention the type parameters: see the
+module note on nested inductives. -/
+opaque std.sync.poison.rwlock.RwLockState : Type
 
-@[rust_type "std::sync::poison::rwlock::RwLockReadGuard"]
-noncomputable opaque std.sync.poison.rwlock.RwLockReadGuard (T : Type) : Type
+@[expose, rust_type "std::sync::poison::rwlock::RwLock" (body := .opaque)]
+def std.sync.poison.rwlock.RwLock (_T : Type) : Type := std.sync.poison.rwlock.RwLockState
 
-@[rust_type "std::sync::poison::rwlock::RwLockWriteGuard"]
-noncomputable opaque std.sync.poison.rwlock.RwLockWriteGuard (T : Type) : Type
+/-- The state behind `std::sync::poison::rwlock::RwLockReadGuard`. It does not mention the type parameters: see the
+module note on nested inductives. -/
+opaque std.sync.poison.rwlock.RwLockReadGuardState : Type
+
+@[expose, rust_type "std::sync::poison::rwlock::RwLockReadGuard" (body := .opaque)]
+def std.sync.poison.rwlock.RwLockReadGuard (_T : Type) : Type := std.sync.poison.rwlock.RwLockReadGuardState
+
+/-- The state behind `std::sync::poison::rwlock::RwLockWriteGuard`. It does not mention the type parameters: see the
+module note on nested inductives. -/
+opaque std.sync.poison.rwlock.RwLockWriteGuardState : Type
+
+@[expose, rust_type "std::sync::poison::rwlock::RwLockWriteGuard" (body := .opaque)]
+def std.sync.poison.rwlock.RwLockWriteGuard (_T : Type) : Type := std.sync.poison.rwlock.RwLockWriteGuardState
 
 @[rust_fun "std::sync::poison::rwlock::{std::sync::poison::rwlock::RwLock<@T>}::new"]
 opaque std.sync.poison.rwlock.RwLock.new {T : Type} :
@@ -217,8 +260,12 @@ def core.fmt.DebugPoisonError (T : Type) : core.fmt.Debug (std.sync.poison.Poiso
 
 /-! ## OnceLock -/
 
-@[rust_type "std::sync::once_lock::OnceLock"]
-noncomputable opaque std.sync.once_lock.OnceLock (T : Type) : Type
+/-- The state behind `std::sync::once_lock::OnceLock`. It does not mention the type parameters: see the
+module note on nested inductives. -/
+opaque std.sync.once_lock.OnceLockState : Type
+
+@[expose, rust_type "std::sync::once_lock::OnceLock" (body := .opaque)]
+def std.sync.once_lock.OnceLock (_T : Type) : Type := std.sync.once_lock.OnceLockState
 
 @[rust_fun "std::sync::once_lock::{std::sync::once_lock::OnceLock<@T>}::new"]
 opaque std.sync.once_lock.OnceLock.new (T : Type) : Result (std.sync.once_lock.OnceLock T)

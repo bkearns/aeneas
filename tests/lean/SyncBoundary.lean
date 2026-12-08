@@ -181,5 +181,35 @@ def fill
 def empty_slot : Result (std.sync.once_lock.OnceLock Std.U64) := do
   std.sync.once_lock.OnceLock.new Std.U64
 
+/-- [sync_boundary::Node]
+    Source: 'tests/src/sync_boundary.rs', lines 88:0-91:1
+    Visibility: public -/
+inductive Node where
+| mk :
+  std.sync.once_lock.OnceLock (alloc.sync.Arc Node) →
+  std.sync.poison.mutex.Mutex (Option Node) →
+  Node
+
+def Node.next (x : Node) := match x with | Node.mk x1 _ => x1
+
+def Node.spare (x : Node) := match x with | Node.mk _ x1 => x1
+
+@[simp]
+theorem Node.next._simpLemma_ (next : std.sync.once_lock.OnceLock
+  (alloc.sync.Arc Node)) (spare : std.sync.poison.mutex.Mutex (Option Node)) :
+  (Node.mk next spare).next = next := by rfl
+
+@[simp]
+theorem Node.spare._simpLemma_ (next : std.sync.once_lock.OnceLock
+  (alloc.sync.Arc Node)) (spare : std.sync.poison.mutex.Mutex (Option Node)) :
+  (Node.mk next spare).spare = spare := by rfl
+
+/-- [sync_boundary::has_next]:
+    Source: 'tests/src/sync_boundary.rs', lines 93:0-95:1
+    Visibility: public -/
+def has_next (node : Node) : Result Bool := do
+  let o ← std.sync.once_lock.OnceLock.get node.next
+  ok (core.option.Option.is_some o)
+
 end sync_boundary
 end
