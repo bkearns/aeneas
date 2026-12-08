@@ -50,6 +50,8 @@ let lean_builtin_types =
     mk_type "core::fmt::Formatter" "core.fmt.Formatter";
     (* file: "Aeneas/Std/Core/Fmt.lean", line: 52 *)
     mk_type "core::fmt::rt::Argument" "core.fmt.rt.Argument";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 75 *)
+    mk_type "core::io::error::Error" "core.io.error.Error";
     (* file: "Aeneas/Std/Core/Iter.lean", line: 45 *)
     mk_type "core::iter::adapters::enumerate::Enumerate"
       "core.iter.adapters.enumerate.Enumerate"
@@ -233,9 +235,21 @@ let lean_builtin_types =
       "std.collections.hash.map.HashMap"
       ~keep_params:(Some [ true; true; true; false ])
       ~kind:(KStruct [ ("entries", Some "entries") ]);
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 82 *)
+    mk_type "std::ffi::os_str::OsStr" "std.ffi.os_str.OsStr";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 105 *)
+    mk_type "std::fs::File" "std.fs.File";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 112 *)
+    mk_type "std::fs::Metadata" "std.fs.Metadata";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 119 *)
+    mk_type "std::fs::OpenOptions" "std.fs.OpenOptions";
     (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 28 *)
     mk_type "std::hash::random::RandomState" "std.hash.random.RandomState"
       ~kind:(KStruct [ ("k0", Some "k0"); ("k1", Some "k1") ]);
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 126 *)
+    mk_type "std::path::Path" "std.path.Path";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 250 *)
+    mk_type "std::path::PathBuf" "std.path.PathBuf";
     (* file: "Aeneas/Std/Std/Sync.lean", line: 271 *)
     mk_type "std::sync::once_lock::OnceLock" "std.sync.once_lock.OnceLock";
     (* file: "Aeneas/Std/Std/Sync.lean", line: 166 *)
@@ -709,6 +723,12 @@ let lean_builtin_funs =
       "core::convert::num::ptr_try_from_impls::{core::convert::TryFrom<u32, \
        usize, core::num::error::TryFromIntError>}::try_from"
       "core.convert.num.ptr_try_from_impls.TryFromU32Usize.try_from";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 46 *)
+    mk_fun "core::convert::{core::convert::AsRef<&'0 @T, @U>}::as_ref"
+      "Shared0T.Insts.CoreConvertAsRef.as_ref";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 59 *)
+    mk_fun "core::convert::{core::convert::AsRef<[@T], [@T]>}::as_ref"
+      "Slice.Insts.CoreConvertAsRefSlice.as_ref";
     (* file: "Aeneas/Std/Core/Convert.lean", line: 31 *)
     mk_fun "core::convert::{core::convert::From<@T, @T>}::from"
       "core.convert.FromSame.from" ~can_fail:false;
@@ -1705,12 +1725,78 @@ let lean_builtin_funs =
       "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
        @V, std::hash::random::RandomState, alloc::alloc::Global>}::new"
       "std.collections.hash.map.HashMapKVRandomStateGlobal.new" ~can_fail:false;
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 87 *)
+    mk_fun
+      "std::ffi::os_str::{core::convert::AsRef<str, \
+       std::ffi::os_str::OsStr>}::as_ref"
+      "Str.Insts.CoreConvertAsRefOsStr.as_ref";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 240 *)
+    mk_fun "std::fs::create_dir_all" "std.fs.create_dir_all";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 223 *)
+    mk_fun "std::fs::metadata" "std.fs.metadata";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 131 *)
+    mk_fun "std::fs::read" "std.fs.read";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 215 *)
+    mk_fun "std::fs::remove_file" "std.fs.remove_file";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 231 *)
+    mk_fun "std::fs::rename" "std.fs.rename";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 139 *)
+    mk_fun "std::fs::write" "std.fs.write";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 156 *)
+    mk_fun "std::fs::{std::fs::File}::create" "std.fs.File.create";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 148 *)
+    mk_fun "std::fs::{std::fs::File}::open" "std.fs.File.open";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 164 *)
+    mk_fun "std::fs::{std::fs::File}::set_len" "std.fs.File.set_len";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 210 *)
+    mk_fun "std::fs::{std::fs::Metadata}::len" "std.fs.Metadata.len";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 193 *)
+    mk_fun "std::fs::{std::fs::OpenOptions}::create" "std.fs.OpenOptions.create";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 172 *)
+    mk_fun "std::fs::{std::fs::OpenOptions}::new" "std.fs.OpenOptions.new";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 201 *)
+    mk_fun "std::fs::{std::fs::OpenOptions}::open" "std.fs.OpenOptions.open";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 177 *)
+    mk_fun "std::fs::{std::fs::OpenOptions}::read" "std.fs.OpenOptions.read";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 185 *)
+    mk_fun "std::fs::{std::fs::OpenOptions}::write" "std.fs.OpenOptions.write";
     (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 34 *)
     mk_fun
       "std::hash::random::{core::clone::Clone<std::hash::random::RandomState>}::clone"
       "std.hash.random.RandomState.clone" ~can_fail:false;
     (* file: "Aeneas/Std/Std/Io.lean", line: 7 *)
     mk_fun "std::io::stdio::_print" "std.io.stdio._print";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 308 *)
+    mk_fun
+      "std::path::{core::convert::AsRef<std::path::Path, \
+       std::path::Path>}::as_ref"
+      "std.path.Path.Insts.CoreConvertAsRefPath.as_ref";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 325 *)
+    mk_fun "std::path::{core::convert::AsRef<str, std::path::Path>}::as_ref"
+      "Str.Insts.CoreConvertAsRefPath.as_ref";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 255 *)
+    mk_fun
+      "std::path::{core::convert::From<std::path::PathBuf, \
+       alloc::string::String>}::from"
+      "std.path.PathBuf.Insts.CoreConvertFromString.from";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 262 *)
+    mk_fun
+      "std::path::{core::ops::deref::Deref<std::path::PathBuf, \
+       std::path::Path>}::deref"
+      "std.path.PathBuf.Insts.CoreOpsDerefDerefPath.deref";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 303 *)
+    mk_fun "std::path::{std::path::Path}::exists" "std.path.Path.exists";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 289 *)
+    mk_fun "std::path::{std::path::Path}::file_name" "std.path.Path.file_name";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 295 *)
+    mk_fun "std::path::{std::path::Path}::join" "std.path.Path.join";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 269 *)
+    mk_fun "std::path::{std::path::Path}::new" "std.path.Path.new";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 283 *)
+    mk_fun "std::path::{std::path::Path}::parent" "std.path.Path.parent";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 277 *)
+    mk_fun "std::path::{std::path::Path}::to_path_buf"
+      "std.path.Path.to_path_buf";
     (* file: "Aeneas/Std/Std/Sync.lean", line: 277 *)
     mk_fun "std::sync::once_lock::{std::sync::once_lock::OnceLock<@T>}::get"
       "std.sync.once_lock.OnceLock.get";
@@ -2137,9 +2223,24 @@ let lean_builtin_trait_impls =
     (* file: "Aeneas/Std/Array/ArraySlice.lean", line: 486 *)
     mk_trait_impl "core::convert::AsMut<[@T; @N], [@T]>"
       "Array.Insts.CoreConvertAsMutSlice";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 52 *)
+    mk_trait_impl "core::convert::AsRef<&'0 @T, @U>"
+      "Shared0T.Insts.CoreConvertAsRef";
     (* file: "Aeneas/Std/Array/ArraySlice.lean", line: 480 *)
     mk_trait_impl "core::convert::AsRef<[@T; @N], [@T]>"
       "Array.Insts.CoreConvertAsRefSlice";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 64 *)
+    mk_trait_impl "core::convert::AsRef<[@T], [@T]>"
+      "Slice.Insts.CoreConvertAsRefSlice";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 316 *)
+    mk_trait_impl "core::convert::AsRef<std::path::Path, std::path::Path>"
+      "std.path.Path.Insts.CoreConvertAsRefPath";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 94 *)
+    mk_trait_impl "core::convert::AsRef<str, std::ffi::os_str::OsStr>"
+      "Str.Insts.CoreConvertAsRefOsStr";
+    (* file: "Aeneas/Std/Std/Fs.lean", line: 331 *)
+    mk_trait_impl "core::convert::AsRef<str, std::path::Path>"
+      "Str.Insts.CoreConvertAsRefPath";
     (* file: "Aeneas/Std/Core/Convert.lean", line: 34 *)
     mk_trait_impl "core::convert::From<@Self, @Self>" "core.convert.FromSame";
     (* file: "Aeneas/Std/Alloc/Vec.lean", line: 511 *)
