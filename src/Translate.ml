@@ -1189,6 +1189,48 @@ let export_trait_impl (fmt : Format.formatter) (_config : gen_config)
     Extract.extract_trait_impl ctx fmt ~is_rec trait_impl;
     EmitJson.record_trait_impl_if_enabled ctx trait_impl)
 
+(** Print one declaration group, all or nothing.
+
+    The group goes to a formatter of its own first, and reaches [fmt] only once
+    it is complete. Printing straight to [fmt] and swallowing a [CFailure] left
+    whatever the group had printed so far -- half a body, a [lift (] with no
+    argument -- and the boxes it had opened. Every later declaration was then
+    printed inside those boxes, drifting right until Lean's column-sensitive
+    parser rejected them: in one crate a single failed body cost 700 parse
+    errors over the next 130,000 lines. A failed group now leaves a comment
+    naming it; the failure itself was already reported when [CFailure] was
+    raised. *)
+let export_decl_group_isolated (fmt : Format.formatter)
+    (export : Format.formatter -> declaration_group -> unit)
+    (g : declaration_group) : unit =
+  let buf = Buffer.create 4096 in
+  let gfmt = Format.formatter_of_buffer buf in
+  Format.pp_set_margin gfmt (Format.pp_get_margin fmt ());
+  Format.pp_set_max_indent gfmt (Format.pp_get_max_indent fmt ());
+  Format.pp_open_vbox gfmt 0;
+  let ok =
+    try
+      export gfmt g;
+      true
+    with CFailure _ -> false
+  in
+  Format.pp_close_box gfmt ();
+  Format.pp_print_flush gfmt ();
+  if ok then
+    (* [fmt] is in the file's vertical box at indentation 0, so a break there is a newline at
+       column 0: the group's lines are replayed exactly, and [fmt] keeps its own box state. *)
+    List.iteri
+      (fun i line ->
+        if i > 0 then Format.pp_print_break fmt 0 0;
+        Format.pp_print_string fmt line)
+      (String.split_on_char '\n' (Buffer.contents buf))
+  else (
+    Format.pp_print_break fmt 0 0;
+    Format.pp_print_string fmt
+      "/- aeneas: a declaration group could not be extracted; see the errors \
+       reported above. -/";
+    Format.pp_print_break fmt 0 0)
+
 (** A generic utility to generate the extracted definitions: as we may want to
     split the definitions between different files (or not), we can control what
     is precisely extracted. *)
@@ -1199,18 +1241,20 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
      - [extract_extra_info]: extra the extra type information (e.g.,
        the [Arguments] information in Coq).
   *)
-  let export_functions_group = export_functions_group fmt config ctx in
-  let export_global = export_global fmt config ctx in
-  let export_types_group = export_types_group fmt config ctx in
-  let export_trait_decl_group id =
-    export_trait_decl fmt config ctx id true false
-  in
-  let export_trait_decl_group_extra_info id =
-    export_trait_decl fmt config ctx id false true
-  in
-  let export_trait_impl ~is_rec = export_trait_impl fmt config ctx ~is_rec in
-
-  let export_decl_group (dg : declaration_group) : unit =
+  (* [fmt] is a parameter, not the enclosing one: each group is printed into its own formatter
+     first (see the loop at the end), so a group that fails half-way leaves nothing behind. *)
+  let export_decl_group (fmt : Format.formatter) (dg : declaration_group) : unit
+      =
+    let export_functions_group = export_functions_group fmt config ctx in
+    let export_global = export_global fmt config ctx in
+    let export_types_group = export_types_group fmt config ctx in
+    let export_trait_decl_group id =
+      export_trait_decl fmt config ctx id true false
+    in
+    let export_trait_decl_group_extra_info id =
+      export_trait_decl fmt config ctx id false true
+    in
+    let export_trait_impl ~is_rec = export_trait_impl fmt config ctx ~is_rec in
     match dg with
     | TypeGroup (NonRecGroup id) ->
         if config.extract_types then export_types_group false [ id ]
@@ -1520,11 +1564,7 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
      file, so nesting it under those flags emitted an empty [Funs.lean] -- a model with no
      definitions, and every proof about it then failed on an unknown constant. *)
   List.iter
-    (fun g ->
-      try export_decl_group g
-      with CFailure _ ->
-        (* An exception was raised: ignore it *)
-        ())
+    (export_decl_group_isolated fmt export_decl_group)
     (Option.get ctx.crate.declarations)
 
 type extract_file_info = {
