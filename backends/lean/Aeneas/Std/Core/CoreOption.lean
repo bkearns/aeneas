@@ -15,6 +15,22 @@ open Result
 def core.option.Option.expect {T : Type _} (x : Option T) (_msg: Str) : Result T :=
   Result.ofOption x Error.panic
 
+/-- `Option<T>: Clone` clones the contained value, if there is one. -/
+@[expose, rust_fun "core::option::{core::clone::Clone<core::option::Option<@T>>}::clone"]
+def core.option.Option.Insts.CoreCloneClone.clone {T : Type _}
+  (cloneCloneInst : core.clone.Clone T) : Option T → Result (Option T)
+  | none => ok none
+  | some x => do
+    let y ← cloneCloneInst.clone x
+    ok (some y)
+
+/-- Trait instance -/
+@[expose, reducible, rust_trait_impl "core::clone::Clone<core::option::Option<@T>>"]
+def core.option.Option.Insts.CoreCloneClone {T : Type _} (cloneCloneInst : core.clone.Clone T) :
+  core.clone.Clone (Option T) := {
+  clone := core.option.Option.Insts.CoreCloneClone.clone cloneCloneInst
+}
+
 attribute [agrind =] Option.isSome_none Option.isSome_some
 
 theorem core.option.Option.expect.spec {T : Type _} (x : Option T) (msg: Str) (h : x.isSome) :

@@ -23,6 +23,7 @@ A name passes when it is
 -/
 module
 public import Aeneas.Std.Std.Sync
+public import Aeneas.Std.Std.ArcSwap
 public meta import Lean
 public section
 
@@ -153,7 +154,53 @@ meta def boundaryModels : List (String × List String) := [
   ("std.sync.once_lock.OnceLock.new", ["std.sync.once_lock.OnceLock"]),
   ("std.sync.once_lock.OnceLock.get", ["std.sync.once_lock.OnceLock"]),
   ("std.sync.once_lock.OnceLock.set", ["std.sync.once_lock.OnceLock"]),
-  ("std.sync.once_lock.OnceLock.get_or_init", ["std.sync.once_lock.OnceLock"])
+  ("std.sync.once_lock.OnceLock.get_or_init", ["std.sync.once_lock.OnceLock"]),
+  -- arc_swap (Std/ArcSwap.lean)
+  ("arc_swap.Guard", []),
+  ("arc_swap.ArcSwapAny", []),
+  ("arc_swap.strategy.hybrid.HybridProtection", []),
+  ("arc_swap.strategy.hybrid.HybridStrategy", []),
+  ("Shared0T.Insts.Arc_swapAs_rawAsRaw.as_raw", []),
+  ("arc_swap.Guard.Insts.CoreOpsDerefDeref.deref", ["arc_swap.Guard"]),
+  ("arc_swap.ArcSwapAny.Insts.CoreConvertFrom.from", ["arc_swap.ArcSwapAny"]),
+  ("arc_swap.ArcSwapAny.load_full", ["arc_swap.ArcSwapAny"]),
+  ("arc_swap.ArcSwapAny.load", ["arc_swap.ArcSwapAny", "arc_swap.Guard"]),
+  ("arc_swap.ArcSwapAny.store", ["arc_swap.ArcSwapAny"]),
+  ("arc_swap.ArcSwapAny.swap", ["arc_swap.ArcSwapAny"]),
+  ("arc_swap.ArcSwapAny.compare_and_swap", ["arc_swap.ArcSwapAny", "arc_swap.Guard"]),
+  ("arc_swap.ArcSwapAnyArcSTClause0_Clause0_ProtectedClause0_Clause0_Clause0_BaseClause0_Clause1_Base.from_pointee",
+    ["arc_swap.ArcSwapAny"]),
+  ("arc_swap.ArcSwapAnyOptionArcSTClause0_Clause0_ProtectedClause0_Clause0_Clause0_BaseClause0_Clause1_Base.empty",
+    ["arc_swap.ArcSwapAny"]),
+  ("alloc.sync.Arc.Insts.Arc_swapRef_cntRefCnt.from_ptr", []),
+  ("alloc.sync.Arc.Insts.Arc_swapRef_cntRefCnt.as_ptr", []),
+  ("alloc.sync.Arc.Insts.Arc_swapRef_cntRefCnt.into_ptr", []),
+  ("core.option.Option.Insts.Arc_swapRef_cntRefCnt.from_ptr", []),
+  ("core.option.Option.Insts.Arc_swapRef_cntRefCnt.as_ptr", []),
+  ("core.option.Option.Insts.Arc_swapRef_cntRefCnt.into_ptr", []),
+  ("arc_swap.strategy.hybrid.HybridProtection.Insts.CoreBorrowBorrow.borrow",
+    ["arc_swap.strategy.hybrid.HybridProtection"]),
+  ("arc_swap.strategy.hybrid.HybridProtection.Insts.Arc_swapStrategySealedProtected.into_inner",
+    ["arc_swap.strategy.hybrid.HybridProtection"]),
+  ("arc_swap.strategy.hybrid.HybridProtection.Insts.Arc_swapStrategySealedProtected.from_inner",
+    ["arc_swap.strategy.hybrid.HybridProtection"]),
+  ("arc_swap.strategy.hybrid.DefaultConfig.Insts.Arc_swapStrategyHybridConfig.USE_FAST", []),
+  ("arc_swap.strategy.hybrid.HybridStrategy.Insts.CoreDefaultDefault.default",
+    ["arc_swap.strategy.hybrid.HybridStrategy"]),
+  ("arc_swap.strategy.hybrid.HybridStrategy.Insts.Arc_swapStrategySealedInnerStrategyTHybridProtectionClause0_Base.wait_for_readers",
+    ["arc_swap.strategy.hybrid.HybridStrategy",
+     "core.sync.atomic.Atomic",
+     "core.sync.atomic.private.Align8"]),
+  ("arc_swap.strategy.hybrid.HybridStrategy.Insts.Arc_swapStrategySealedInnerStrategyTHybridProtectionClause0_Base.load",
+    ["arc_swap.strategy.hybrid.HybridProtection",
+     "arc_swap.strategy.hybrid.HybridStrategy",
+     "core.sync.atomic.Atomic",
+     "core.sync.atomic.private.Align8"]),
+  ("arc_swap.strategy.hybrid.HybridStrategy.Insts.Arc_swapStrategySealedCaSTHybridProtectionClause0_BaseClause0_Base.compare_and_swap",
+    ["arc_swap.strategy.hybrid.HybridProtection",
+     "arc_swap.strategy.hybrid.HybridStrategy",
+     "core.sync.atomic.Atomic",
+     "core.sync.atomic.private.Align8"])
 ]
 
 run_cmd do

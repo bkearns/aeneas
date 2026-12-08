@@ -16,6 +16,19 @@ let lean_builtin_types =
     (* file: "Aeneas/Std/Alloc/Vec/IntoIter.lean", line: 11 *)
     mk_type "alloc::vec::into_iter::IntoIter" "alloc.vec.into_iter.IntoIter"
       ~keep_params:(Some [ true; false ]);
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 143 *)
+    mk_type "arc_swap::ArcSwapAny" "arc_swap.ArcSwapAny";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 84 *)
+    mk_type "arc_swap::Guard" "arc_swap.Guard";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 456 *)
+    mk_type "arc_swap::strategy::hybrid::DefaultConfig"
+      "arc_swap.strategy.hybrid.DefaultConfig";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 381 *)
+    mk_type "arc_swap::strategy::hybrid::HybridProtection"
+      "arc_swap.strategy.hybrid.HybridProtection";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 498 *)
+    mk_type "arc_swap::strategy::hybrid::HybridStrategy"
+      "arc_swap.strategy.hybrid.HybridStrategy";
     (* file: "Aeneas/Std/Core/Alloc.lean", line: 8 *)
     mk_type "core::alloc::layout::Layout" "core.alloc.layout.Layout"
       ~kind:(KStruct [ ("size", Some "size"); ("align", Some "align") ]);
@@ -212,6 +225,14 @@ let lean_builtin_types =
     mk_type "futures_util::stream::stream::map::Map"
       "futures_util.stream.stream.map.Map"
       ~kind:(KStruct [ ("stream", Some "stream"); ("f", Some "f") ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 45 *)
+    mk_type "std::collections::hash::map::HashMap"
+      "std.collections.hash.map.HashMap"
+      ~keep_params:(Some [ true; true; true; false ])
+      ~kind:(KStruct [ ("entries", Some "entries") ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 28 *)
+    mk_type "std::hash::random::RandomState" "std.hash.random.RandomState"
+      ~kind:(KStruct [ ("k0", Some "k0"); ("k1", Some "k1") ]);
     (* file: "Aeneas/Std/Std/Sync.lean", line: 258 *)
     mk_type "std::sync::once_lock::OnceLock" "std.sync.once_lock.OnceLock";
     (* file: "Aeneas/Std/Std/Sync.lean", line: 153 *)
@@ -231,7 +252,14 @@ let lean_builtin_types =
       "std.sync.poison.rwlock.RwLockWriteGuard";
   ]
 
-let lean_builtin_consts = []
+let lean_builtin_consts =
+  [
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 478 *)
+    mk_global
+      "arc_swap::strategy::hybrid::{arc_swap::strategy::hybrid::Config<arc_swap::strategy::hybrid::DefaultConfig>}::USE_FAST"
+      "arc_swap.strategy.hybrid.DefaultConfig.Insts.Arc_swapStrategyHybridConfig.USE_FAST"
+      ~can_fail:false;
+  ]
 
 let lean_builtin_funs =
   [
@@ -389,6 +417,136 @@ let lean_builtin_funs =
        @O>}::index_mut"
       "alloc.vec.Vec.index_mut"
       ~keep_params:(Some [ true; true; false; true ]);
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 62 *)
+    mk_fun
+      "arc_swap::as_raw::{arc_swap::as_raw::AsRaw<&'0 @T, \
+       @Clause0_Base>}::as_raw"
+      "Shared0T.Insts.Arc_swapAs_rawAsRaw.as_raw";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 310 *)
+    mk_fun
+      "arc_swap::ref_cnt::{arc_swap::ref_cnt::RefCnt<alloc::sync::Arc<@T>, \
+       @T>}::as_ptr"
+      "alloc.sync.Arc.Insts.Arc_swapRef_cntRefCnt.as_ptr";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 303 *)
+    mk_fun
+      "arc_swap::ref_cnt::{arc_swap::ref_cnt::RefCnt<alloc::sync::Arc<@T>, \
+       @T>}::from_ptr"
+      "alloc.sync.Arc.Insts.Arc_swapRef_cntRefCnt.from_ptr";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 317 *)
+    mk_fun
+      "arc_swap::ref_cnt::{arc_swap::ref_cnt::RefCnt<alloc::sync::Arc<@T>, \
+       @T>}::into_ptr"
+      "alloc.sync.Arc.Insts.Arc_swapRef_cntRefCnt.into_ptr";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 345 *)
+    mk_fun
+      "arc_swap::ref_cnt::{arc_swap::ref_cnt::RefCnt<core::option::Option<@T>, \
+       @Clause0_Base>}::as_ptr"
+      "core.option.Option.Insts.Arc_swapRef_cntRefCnt.as_ptr";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 336 *)
+    mk_fun
+      "arc_swap::ref_cnt::{arc_swap::ref_cnt::RefCnt<core::option::Option<@T>, \
+       @Clause0_Base>}::from_ptr"
+      "core.option.Option.Insts.Arc_swapRef_cntRefCnt.from_ptr";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 354 *)
+    mk_fun
+      "arc_swap::ref_cnt::{arc_swap::ref_cnt::RefCnt<core::option::Option<@T>, \
+       @Clause0_Base>}::into_ptr"
+      "core.option.Option.Insts.Arc_swapRef_cntRefCnt.into_ptr";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 575 *)
+    mk_fun
+      "arc_swap::strategy::hybrid::{arc_swap::strategy::sealed::CaS<arc_swap::strategy::hybrid::HybridStrategy<@Cfg>, \
+       @T, arc_swap::strategy::hybrid::HybridProtection<@T, @Clause0_Base>, \
+       @Clause0_Base, @Clause0_Base>}::compare_and_swap"
+      "arc_swap.strategy.hybrid.HybridStrategy.Insts.Arc_swapStrategySealedCaSTHybridProtectionClause0_BaseClause0_Base.compare_and_swap";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 538 *)
+    mk_fun
+      "arc_swap::strategy::hybrid::{arc_swap::strategy::sealed::InnerStrategy<arc_swap::strategy::hybrid::HybridStrategy<@Cfg>, \
+       @T, arc_swap::strategy::hybrid::HybridProtection<@T, @Clause0_Base>, \
+       @Clause0_Base>}::load"
+      "arc_swap.strategy.hybrid.HybridStrategy.Insts.Arc_swapStrategySealedInnerStrategyTHybridProtectionClause0_Base.load";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 525 *)
+    mk_fun
+      "arc_swap::strategy::hybrid::{arc_swap::strategy::sealed::InnerStrategy<arc_swap::strategy::hybrid::HybridStrategy<@Cfg>, \
+       @T, arc_swap::strategy::hybrid::HybridProtection<@T, @Clause0_Base>, \
+       @Clause0_Base>}::wait_for_readers"
+      "arc_swap.strategy.hybrid.HybridStrategy.Insts.Arc_swapStrategySealedInnerStrategyTHybridProtectionClause0_Base.wait_for_readers";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 420 *)
+    mk_fun
+      "arc_swap::strategy::hybrid::{arc_swap::strategy::sealed::Protected<arc_swap::strategy::hybrid::HybridProtection<@T, \
+       @Clause0_Base>, @T>}::from_inner"
+      "arc_swap.strategy.hybrid.HybridProtection.Insts.Arc_swapStrategySealedProtected.from_inner";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 410 *)
+    mk_fun
+      "arc_swap::strategy::hybrid::{arc_swap::strategy::sealed::Protected<arc_swap::strategy::hybrid::HybridProtection<@T, \
+       @Clause0_Base>, @T>}::into_inner"
+      "arc_swap.strategy.hybrid.HybridProtection.Insts.Arc_swapStrategySealedProtected.into_inner";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 388 *)
+    mk_fun
+      "arc_swap::strategy::hybrid::{core::borrow::Borrow<arc_swap::strategy::hybrid::HybridProtection<@T, \
+       @Clause0_Base>, @T>}::borrow"
+      "arc_swap.strategy.hybrid.HybridProtection.Insts.CoreBorrowBorrow.borrow";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 461 *)
+    mk_fun
+      "arc_swap::strategy::hybrid::{core::default::Default<arc_swap::strategy::hybrid::DefaultConfig>}::default"
+      "arc_swap.strategy.hybrid.DefaultConfig.Insts.CoreDefaultDefault.default";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 505 *)
+    mk_fun
+      "arc_swap::strategy::hybrid::{core::default::Default<arc_swap::strategy::hybrid::HybridStrategy<@Cfg>>}::default"
+      "arc_swap.strategy.hybrid.HybridStrategy.Insts.CoreDefaultDefault.default";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 249 *)
+    mk_fun
+      "arc_swap::{arc_swap::ArcSwapAny<@T, @S, @Clause0_Base, \
+       @Clause1_Clause0_Protected, @Clause1_Clause0_Clause0_Base, \
+       @Clause1_Clause1_Base>}::compare_and_swap"
+      "arc_swap.ArcSwapAny.compare_and_swap";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 178 *)
+    mk_fun
+      "arc_swap::{arc_swap::ArcSwapAny<@T, @S, @Clause0_Base, \
+       @Clause1_Clause0_Protected, @Clause1_Clause0_Clause0_Base, \
+       @Clause1_Clause1_Base>}::load"
+      "arc_swap.ArcSwapAny.load";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 164 *)
+    mk_fun
+      "arc_swap::{arc_swap::ArcSwapAny<@T, @S, @Clause0_Base, \
+       @Clause1_Clause0_Protected, @Clause1_Clause0_Clause0_Base, \
+       @Clause1_Clause1_Base>}::load_full"
+      "arc_swap.ArcSwapAny.load_full";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 194 *)
+    mk_fun
+      "arc_swap::{arc_swap::ArcSwapAny<@T, @S, @Clause0_Base, \
+       @Clause1_Clause0_Protected, @Clause1_Clause0_Clause0_Base, \
+       @Clause1_Clause1_Base>}::store"
+      "arc_swap.ArcSwapAny.store";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 208 *)
+    mk_fun
+      "arc_swap::{arc_swap::ArcSwapAny<@T, @S, @Clause0_Base, \
+       @Clause1_Clause0_Protected, @Clause1_Clause0_Clause0_Base, \
+       @Clause1_Clause1_Base>}::swap"
+      "arc_swap.ArcSwapAny.swap";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 271 *)
+    mk_fun
+      "arc_swap::{arc_swap::ArcSwapAny<alloc::sync::Arc<@T>, @S, @T, \
+       @Clause0_Clause0_Protected, @Clause0_Clause0_Clause0_Base, \
+       @Clause0_Clause1_Base>}::from_pointee"
+      "arc_swap.ArcSwapAnyArcSTClause0_Clause0_ProtectedClause0_Clause0_Clause0_BaseClause0_Clause1_Base.from_pointee";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 287 *)
+    mk_fun
+      "arc_swap::{arc_swap::ArcSwapAny<core::option::Option<alloc::sync::Arc<@T>>, \
+       @S, @T, @Clause0_Clause0_Protected, @Clause0_Clause0_Clause0_Base, \
+       @Clause0_Clause1_Base>}::empty"
+      "arc_swap.ArcSwapAnyOptionArcSTClause0_Clause0_ProtectedClause0_Clause0_Clause0_BaseClause0_Clause1_Base.empty";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 150 *)
+    mk_fun
+      "arc_swap::{core::convert::From<arc_swap::ArcSwapAny<@T, @S, \
+       @Clause0_Base, @Clause2_Clause0_Protected, \
+       @Clause2_Clause0_Clause0_Base, @Clause2_Clause1_Base>, @T>}::from"
+      "arc_swap.ArcSwapAny.Insts.CoreConvertFrom.from";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 127 *)
+    mk_fun
+      "arc_swap::{core::ops::deref::Deref<arc_swap::Guard<@T, @S, \
+       @Clause0_Base, @Clause1_Clause0_Protected, \
+       @Clause1_Clause0_Clause0_Base, @Clause1_Clause1_Base>, @T>}::deref"
+      "arc_swap.Guard.Insts.CoreOpsDerefDeref.deref";
     (* file: "Aeneas/Std/Array/ArraySlice.lean", line: 138 *)
     mk_fun
       "core::array::equality::{core::cmp::PartialEq<[@T; @N], [@U; @N]>}::eq"
@@ -457,8 +615,11 @@ let lean_builtin_funs =
     mk_fun
       "core::array::{core::ops::index::IndexMut<[@T; @N], @I, @O>}::index_mut"
       "core.array.Array.index_mut";
-    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 122 *)
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 138 *)
     mk_fun "core::bool::{bool}::then" "core.bool.Bool.then";
+    (* file: "Aeneas/Std/Core/Borrow.lean", line: 15 *)
+    mk_fun "core::borrow::{core::borrow::Borrow<@T, @T>}::borrow"
+      "core.borrow.Borrow.Blanket.borrow" ~can_fail:false;
     (* file: "Aeneas/Std/Core/Core.lean", line: 115 *)
     mk_fun "core::clone::impls::{core::clone::Clone<&'0 @T>}::clone"
       "core.clone.impls.CloneShared.clone";
@@ -1097,6 +1258,9 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/Iter.lean", line: 648 *)
     mk_fun "core::ops::range::{core::ops::range::RangeInclusive<@Idx>}::new"
       "core.ops.range.RangeInclusive.new";
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 19 *)
+    mk_fun "core::option::{core::clone::Clone<core::option::Option<@T>>}::clone"
+      "core.option.Option.Insts.CoreCloneClone.clone";
     (* file: "Aeneas/Std/Core/CoreOption.lean", line: 14 *)
     mk_fun "core::option::{core::option::Option<@T>}::expect"
       "core.option.Option.expect";
@@ -1106,13 +1270,13 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/Core.lean", line: 102 *)
     mk_fun "core::option::{core::option::Option<@T>}::is_some"
       "core.option.Option.is_some" ~can_fail:false ~lift:false;
-    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 84 *)
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 100 *)
     mk_fun "core::option::{core::option::Option<@T>}::is_some_and"
       "core.option.Option.is_some_and";
-    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 41 *)
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 57 *)
     mk_fun "core::option::{core::option::Option<@T>}::map"
       "core.option.Option.map";
-    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 24 *)
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 40 *)
     mk_fun "core::option::{core::option::Option<@T>}::ok_or"
       "core.option.Option.ok_or";
     (* file: "Aeneas/Std/Core/Core.lean", line: 95 *)
@@ -1466,6 +1630,64 @@ let lean_builtin_funs =
       "core::sync::atomic::{core::sync::atomic::Atomic<usize, \
        core::sync::atomic::private::Align8<usize>>}::swap"
       "core.sync.atomic.AtomicUsizeAlign8Usize.swap";
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 139 *)
+    mk_fun
+      "std::collections::hash::map::{core::clone::Clone<std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>>}::clone"
+      "std.collections.hash.map.HashMap.clone"
+      ~keep_params:(Some [ true; true; true; false ])
+      ~keep_trait_clauses:(Some [ true; true; false; false ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 93 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::contains_key"
+      "std.collections.hash.map.HashMap.contains_key"
+      ~keep_params:(Some [ true; true; true; false; true; false ])
+      ~keep_trait_clauses:(Some [ false; false; false; true; false; true ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 82 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::get"
+      "std.collections.hash.map.HashMap.get"
+      ~keep_params:(Some [ true; true; true; false; true; false ])
+      ~keep_trait_clauses:(Some [ false; false; false; true; false; true ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 104 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::insert"
+      "std.collections.hash.map.HashMap.insert"
+      ~keep_params:(Some [ true; true; true; false; false ])
+      ~keep_trait_clauses:(Some [ true; false; false ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 75 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::is_empty"
+      "std.collections.hash.map.HashMap.is_empty"
+      ~keep_params:(Some [ true; true; true; false ])
+      ~can_fail:false;
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 68 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::len"
+      "std.collections.hash.map.HashMap.len"
+      ~keep_params:(Some [ true; true; true; false ])
+      ~can_fail:false;
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 123 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::remove"
+      "std.collections.hash.map.HashMap.remove"
+      ~keep_params:(Some [ true; true; true; false; true; false ])
+      ~keep_trait_clauses:(Some [ false; false; false; true; false; true ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 61 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, std::hash::random::RandomState, alloc::alloc::Global>}::new"
+      "std.collections.hash.map.HashMapKVRandomStateGlobal.new" ~can_fail:false;
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 34 *)
+    mk_fun
+      "std::hash::random::{core::clone::Clone<std::hash::random::RandomState>}::clone"
+      "std.hash.random.RandomState.clone" ~can_fail:false;
     (* file: "Aeneas/Std/Std/Io.lean", line: 7 *)
     mk_fun "std::io::stdio::_print" "std.io.stdio._print";
     (* file: "Aeneas/Std/Std/Sync.lean", line: 264 *)
@@ -1529,10 +1751,54 @@ let lean_builtin_funs =
 
 let lean_builtin_trait_decls =
   [
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 37 *)
+    mk_trait_decl "arc_swap::as_raw::AsRaw" "arc_swap.as_raw.AsRaw"
+      ~parent_clauses:[ "sealedSealedInst" ]
+      ~methods:[ ("as_raw", "as_raw") ];
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 32 *)
+    mk_trait_decl "arc_swap::as_raw::sealed::Sealed"
+      "arc_swap.as_raw.sealed.Sealed";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 44 *)
+    mk_trait_decl "arc_swap::ref_cnt::RefCnt" "arc_swap.ref_cnt.RefCnt"
+      ~parent_clauses:[ "corecloneCloneInst" ]
+      ~methods:
+        [
+          ("into_ptr", "into_ptr");
+          ("as_ptr", "as_ptr");
+          ("from_ptr", "from_ptr");
+        ];
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 237 *)
+    mk_trait_decl "arc_swap::strategy::CaS" "arc_swap.strategy.CaS"
+      ~parent_clauses:[ "sealedCaSInst"; "ref_cntRefCntInst" ];
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 116 *)
+    mk_trait_decl "arc_swap::strategy::Strategy" "arc_swap.strategy.Strategy"
+      ~parent_clauses:[ "sealedInnerStrategyInst"; "ref_cntRefCntInst" ];
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 450 *)
+    mk_trait_decl "arc_swap::strategy::hybrid::Config"
+      "arc_swap.strategy.hybrid.Config"
+      ~consts:[ ("USE_FAST", "USE_FAST") ];
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 222 *)
+    mk_trait_decl "arc_swap::strategy::sealed::CaS"
+      "arc_swap.strategy.sealed.CaS"
+      ~parent_clauses:[ "InnerStrategyInst"; "ref_cntRefCntInst" ]
+      ~methods:[ ("compare_and_swap", "compare_and_swap") ];
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 100 *)
+    mk_trait_decl "arc_swap::strategy::sealed::InnerStrategy"
+      "arc_swap.strategy.sealed.InnerStrategy"
+      ~parent_clauses:[ "ref_cntRefCntInst"; "ProtectedInst" ]
+      ~methods:[ ("load", "load"); ("wait_for_readers", "wait_for_readers") ];
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 91 *)
+    mk_trait_decl "arc_swap::strategy::sealed::Protected"
+      "arc_swap.strategy.sealed.Protected"
+      ~parent_clauses:[ "coreborrowBorrowInst" ]
+      ~methods:[ ("into_inner", "into_inner"); ("from_inner", "from_inner") ];
     (* file: "Aeneas/Std/Core/Alloc.lean", line: 13 *)
     mk_trait_decl "core::alloc::global::GlobalAlloc"
       "core.alloc.global.GlobalAlloc"
       ~methods:[ ("alloc", "alloc"); ("dealloc", "dealloc") ];
+    (* file: "Aeneas/Std/Core/Borrow.lean", line: 10 *)
+    mk_trait_decl "core::borrow::Borrow" "core.borrow.Borrow"
+      ~methods:[ ("borrow", "borrow") ];
     (* file: "Aeneas/Std/Core/Core.lean", line: 22 *)
     mk_trait_decl "core::clone::Clone" "core.clone.Clone"
       ~methods:[ ("clone", "clone"); ("clone_from", "clone_from") ]
@@ -1737,6 +2003,57 @@ let lean_builtin_trait_decls =
 
 let lean_builtin_trait_impls =
   [
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 71 *)
+    mk_trait_impl "arc_swap::as_raw::AsRaw<&'0 @T, @Clause0_Base>"
+      "Shared0T.Insts.Arc_swapAs_rawAsRaw";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 54 *)
+    mk_trait_impl "arc_swap::as_raw::sealed::Sealed<&'0 @T>"
+      "Shared0T.Insts.Arc_swapAs_rawSealedSealed";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 324 *)
+    mk_trait_impl "arc_swap::ref_cnt::RefCnt<alloc::sync::Arc<@T>, @T>"
+      "alloc.sync.Arc.Insts.Arc_swapRef_cntRefCnt";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 363 *)
+    mk_trait_impl
+      "arc_swap::ref_cnt::RefCnt<core::option::Option<@T>, @Clause0_Base>"
+      "core.option.Option.Insts.Arc_swapRef_cntRefCnt";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 626 *)
+    mk_trait_impl
+      "arc_swap::strategy::CaS<@S, @T, @Clause1_Clause0_Protected, \
+       @Clause1_Clause0_Clause0_Base, @Clause1_Clause1_Base, @Clause0_Base>"
+      "arc_swap.strategy.CaS.Blanket";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 612 *)
+    mk_trait_impl
+      "arc_swap::strategy::Strategy<@S, @T, @Clause1_Protected, \
+       @Clause1_Clause0_Base, @Clause0_Base>"
+      "arc_swap.strategy.Strategy.Blanket";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 486 *)
+    mk_trait_impl
+      "arc_swap::strategy::hybrid::Config<arc_swap::strategy::hybrid::DefaultConfig>"
+      "arc_swap.strategy.hybrid.DefaultConfig.Insts.Arc_swapStrategyHybridConfig";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 590 *)
+    mk_trait_impl
+      "arc_swap::strategy::sealed::CaS<arc_swap::strategy::hybrid::HybridStrategy<@Cfg>, \
+       @T, arc_swap::strategy::hybrid::HybridProtection<@T, @Clause0_Base>, \
+       @Clause0_Base, @Clause0_Base>"
+      "arc_swap.strategy.hybrid.HybridStrategy.Insts.Arc_swapStrategySealedCaSTHybridProtectionClause0_BaseClause0_Base";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 552 *)
+    mk_trait_impl
+      "arc_swap::strategy::sealed::InnerStrategy<arc_swap::strategy::hybrid::HybridStrategy<@Cfg>, \
+       @T, arc_swap::strategy::hybrid::HybridProtection<@T, @Clause0_Base>, \
+       @Clause0_Base>"
+      "arc_swap.strategy.hybrid.HybridStrategy.Insts.Arc_swapStrategySealedInnerStrategyTHybridProtectionClause0_Base";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 430 *)
+    mk_trait_impl
+      "arc_swap::strategy::sealed::Protected<arc_swap::strategy::hybrid::HybridProtection<@T, \
+       @Clause0_Base>, @T>"
+      "arc_swap.strategy.hybrid.HybridProtection.Insts.Arc_swapStrategySealedProtected";
+    (* file: "Aeneas/Std/Core/Borrow.lean", line: 19 *)
+    mk_trait_impl "core::borrow::Borrow<@T, @T>" "core.borrow.Borrow.Blanket";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 397 *)
+    mk_trait_impl
+      "core::borrow::Borrow<arc_swap::strategy::hybrid::HybridProtection<@T, \
+       @Clause0_Base>, @T>"
+      "arc_swap.strategy.hybrid.HybridProtection.Insts.CoreBorrowBorrow";
     (* file: "Aeneas/Std/Alloc/Boxed.lean", line: 48 *)
     mk_trait_impl "core::clone::Clone<Box<@T>>" "core.clone.CloneBox"
       ~keep_params:(Some [ true; false ])
@@ -1758,6 +2075,18 @@ let lean_builtin_trait_impls =
       ~keep_trait_clauses:(Some [ true; false ]);
     (* file: "Aeneas/Std/Core/Core.lean", line: 36 *)
     mk_trait_impl "core::clone::Clone<bool>" "core.clone.CloneBool";
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 28 *)
+    mk_trait_impl "core::clone::Clone<core::option::Option<@T>>"
+      "core.option.Option.Insts.CoreCloneClone";
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 151 *)
+    mk_trait_impl
+      "core::clone::Clone<std::collections::hash::map::HashMap<@K, @V, @S, @A>>"
+      "core.clone.CloneHashMap"
+      ~keep_params:(Some [ true; true; true; false ])
+      ~keep_trait_clauses:(Some [ true; true; false; false ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 40 *)
+    mk_trait_impl "core::clone::Clone<std::hash::random::RandomState>"
+      "core.clone.CloneRandomState";
     (* file: "Aeneas/Std/Core/Cmp.lean", line: 255 *)
     mk_trait_impl "core::cmp::PartialEq<&'a @A, &'b @B>"
       "core.cmp.PartialEqShared";
@@ -1812,6 +2141,14 @@ let lean_builtin_trait_impls =
       "core.default.DefaultArrayEmpty";
     (* file: "Aeneas/Std/Array/Array.lean", line: 461 *)
     mk_trait_impl "core::default::Default<[@T; @N]>" "core.default.DefaultArray";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 468 *)
+    mk_trait_impl
+      "core::default::Default<arc_swap::strategy::hybrid::DefaultConfig>"
+      "arc_swap.strategy.hybrid.DefaultConfig.Insts.CoreDefaultDefault";
+    (* file: "Aeneas/Std/Std/ArcSwap.lean", line: 513 *)
+    mk_trait_impl
+      "core::default::Default<arc_swap::strategy::hybrid::HybridStrategy<@Cfg>>"
+      "arc_swap.strategy.hybrid.HybridStrategy.Insts.CoreDefaultDefault";
     (* file: "Aeneas/Std/Core/Fmt.lean", line: 179 *)
     mk_trait_impl "core::fmt::Debug<&'0 @T>" "core.fmt.DebugShared";
     (* file: "Aeneas/Std/Core/Fmt.lean", line: 185 *)
