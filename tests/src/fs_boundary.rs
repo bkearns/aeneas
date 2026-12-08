@@ -63,7 +63,11 @@ pub fn create(path: &Path) -> io::Result<File> {
 }
 
 pub fn open_rw(path: &Path) -> io::Result<File> {
-    OpenOptions::new().read(true).write(true).create(true).open(path)
+    OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .open(path)
 }
 
 pub fn truncate(file: &File, len: u64) -> io::Result<()> {

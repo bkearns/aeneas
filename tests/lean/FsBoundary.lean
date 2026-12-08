@@ -142,7 +142,7 @@ def create
     std.path.Path.Insts.CoreConvertAsRefPath) path
 
 /-- [fs_boundary::open_rw]:
-    Source: 'tests/src/fs_boundary.rs', lines 65:0-67:1
+    Source: 'tests/src/fs_boundary.rs', lines 65:0-71:1
     Visibility: public -/
 def open_rw
   (path : std.path.Path) :
@@ -156,7 +156,7 @@ def open_rw
     std.path.Path.Insts.CoreConvertAsRefPath) oo3 path
 
 /-- [fs_boundary::truncate]:
-    Source: 'tests/src/fs_boundary.rs', lines 69:0-71:1
+    Source: 'tests/src/fs_boundary.rs', lines 73:0-75:1
     Visibility: public -/
 def truncate
   (file : std.fs.File) (len : Std.U64) :
@@ -165,12 +165,12 @@ def truncate
   std.fs.File.set_len file len
 
 /-- [fs_boundary::parent_of::{closure}]
-    Source: 'tests/src/fs_boundary.rs', lines 74:22-74:41 -/
+    Source: 'tests/src/fs_boundary.rs', lines 78:22-78:41 -/
 @[reducible]
 def parent_of.closure := Unit
 
 /-- [fs_boundary::parent_of::{impl core::ops::function::FnOnce<(&'_0 std::path::Path,), std::path::PathBuf> for fs_boundary::parent_of::{closure}<'_0>}::call_once]:
-    Source: 'tests/src/fs_boundary.rs', lines 74:22-74:41 -/
+    Source: 'tests/src/fs_boundary.rs', lines 78:22-78:41 -/
 def
   parent_of.closure.Insts.CoreOpsFunctionFnOnceTupleShared0PathPathBuf.call_once
   (c : parent_of.closure) (tupled_args : std.path.Path) :
@@ -179,7 +179,7 @@ def
   std.path.Path.to_path_buf tupled_args
 
 /-- Trait implementation: [fs_boundary::parent_of::{impl core::ops::function::FnOnce<(&'_0 std::path::Path,), std::path::PathBuf> for fs_boundary::parent_of::{closure}<'_0>}]
-    Source: 'tests/src/fs_boundary.rs', lines 74:22-74:41 -/
+    Source: 'tests/src/fs_boundary.rs', lines 78:22-78:41 -/
 @[reducible]
 def parent_of.closure.Insts.CoreOpsFunctionFnOnceTupleShared0PathPathBuf :
   core.ops.function.FnOnce parent_of.closure std.path.Path std.path.PathBuf
@@ -189,7 +189,7 @@ def parent_of.closure.Insts.CoreOpsFunctionFnOnceTupleShared0PathPathBuf :
 }
 
 /-- [fs_boundary::parent_of]:
-    Source: 'tests/src/fs_boundary.rs', lines 73:0-75:1
+    Source: 'tests/src/fs_boundary.rs', lines 77:0-79:1
     Visibility: public -/
 def parent_of (path : std.path.Path) : Result (Option std.path.PathBuf) := do
   let o ← std.path.Path.parent path
@@ -197,7 +197,7 @@ def parent_of (path : std.path.Path) : Result (Option std.path.PathBuf) := do
     parent_of.closure.Insts.CoreOpsFunctionFnOnceTupleShared0PathPathBuf o ()
 
 /-- [fs_boundary::sibling]:
-    Source: 'tests/src/fs_boundary.rs', lines 77:0-79:1
+    Source: 'tests/src/fs_boundary.rs', lines 81:0-83:1
     Visibility: public -/
 def sibling
   (dir : std.path.PathBuf) («name» : Str) : Result std.path.PathBuf := do
@@ -206,7 +206,7 @@ def sibling
     Str.Insts.CoreConvertAsRefPath) p «name»
 
 /-- [fs_boundary::name_of]:
-    Source: 'tests/src/fs_boundary.rs', lines 81:0-83:1
+    Source: 'tests/src/fs_boundary.rs', lines 85:0-87:1
     Visibility: public -/
 def name_of (path : std.path.Path) : Result (Option std.ffi.os_str.OsStr) := do
   std.path.Path.file_name path

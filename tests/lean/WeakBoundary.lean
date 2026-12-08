@@ -56,19 +56,19 @@ structure Buffer where
   pool : alloc.sync.Weak Pool
 
 /-- [weak_boundary::lend]:
-    Source: 'tests/src/weak_boundary.rs', lines 23:0-25:1
+    Source: 'tests/src/weak_boundary.rs', lines 23:0-28:1
     Visibility: public -/
 def lend (pool : alloc.sync.Arc Pool) (len : Std.U64) : Result Buffer := do
   let w ← alloc.sync.Arc.downgrade pool
   ok { len, pool := w }
 
 /-- [weak_boundary::pool_capacity::{closure}]
-    Source: 'tests/src/weak_boundary.rs', lines 28:27-28:41 -/
+    Source: 'tests/src/weak_boundary.rs', lines 31:27-31:41 -/
 @[reducible]
 def pool_capacity.closure := Unit
 
 /-- [weak_boundary::pool_capacity::{impl core::ops::function::FnOnce<(alloc::sync::Arc<weak_boundary::Pool>,), u64> for weak_boundary::pool_capacity::{closure}}::call_once]:
-    Source: 'tests/src/weak_boundary.rs', lines 28:27-28:41 -/
+    Source: 'tests/src/weak_boundary.rs', lines 31:27-31:41 -/
 def pool_capacity.closure.Insts.CoreOpsFunctionFnOnceTupleArcPoolU64.call_once
   (c : pool_capacity.closure) (tupled_args : alloc.sync.Arc Pool) :
   Result Std.U64
@@ -77,7 +77,7 @@ def pool_capacity.closure.Insts.CoreOpsFunctionFnOnceTupleArcPoolU64.call_once
   ok p.capacity
 
 /-- Trait implementation: [weak_boundary::pool_capacity::{impl core::ops::function::FnOnce<(alloc::sync::Arc<weak_boundary::Pool>,), u64> for weak_boundary::pool_capacity::{closure}}]
-    Source: 'tests/src/weak_boundary.rs', lines 28:27-28:41 -/
+    Source: 'tests/src/weak_boundary.rs', lines 31:27-31:41 -/
 @[reducible]
 def pool_capacity.closure.Insts.CoreOpsFunctionFnOnceTupleArcPoolU64 :
   core.ops.function.FnOnce pool_capacity.closure (alloc.sync.Arc Pool) Std.U64
@@ -87,7 +87,7 @@ def pool_capacity.closure.Insts.CoreOpsFunctionFnOnceTupleArcPoolU64 :
 }
 
 /-- [weak_boundary::pool_capacity]:
-    Source: 'tests/src/weak_boundary.rs', lines 27:0-29:1
+    Source: 'tests/src/weak_boundary.rs', lines 30:0-32:1
     Visibility: public -/
 def pool_capacity (buf : Buffer) : Result (Option Std.U64) := do
   let o ← alloc.sync.Weak.upgrade buf.pool
@@ -95,20 +95,20 @@ def pool_capacity (buf : Buffer) : Result (Option Std.U64) := do
     pool_capacity.closure.Insts.CoreOpsFunctionFnOnceTupleArcPoolU64 o ()
 
 /-- [weak_boundary::orphan]:
-    Source: 'tests/src/weak_boundary.rs', lines 31:0-33:1
+    Source: 'tests/src/weak_boundary.rs', lines 34:0-39:1
     Visibility: public -/
 def orphan (len : Std.U64) : Result Buffer := do
   let w ← alloc.sync.WeakTGlobal.new Pool
   ok { len, pool := w }
 
 /-- [weak_boundary::share]:
-    Source: 'tests/src/weak_boundary.rs', lines 35:0-37:1
+    Source: 'tests/src/weak_boundary.rs', lines 41:0-43:1
     Visibility: public -/
 def share (buf : Buffer) : Result (alloc.sync.Weak Pool) := do
   alloc.sync.Weak.Insts.CoreCloneClone.clone buf.pool
 
 /-- [weak_boundary::Node]
-    Source: 'tests/src/weak_boundary.rs', lines 40:0-43:1
+    Source: 'tests/src/weak_boundary.rs', lines 46:0-49:1
     Visibility: public -/
 inductive Node where
 | mk : Std.U32 → alloc.sync.Weak Node → Node
@@ -126,7 +126,7 @@ theorem Node.parent._simpLemma_ (id : Std.U32) (parent : alloc.sync.Weak Node)
   : (Node.mk id parent).parent = parent := by rfl
 
 /-- [weak_boundary::parent_id]:
-    Source: 'tests/src/weak_boundary.rs', lines 45:0-50:1
+    Source: 'tests/src/weak_boundary.rs', lines 51:0-56:1
     Visibility: public -/
 def parent_id (node : Node) : Result Std.U32 := do
   let o ← alloc.sync.Weak.upgrade node.parent

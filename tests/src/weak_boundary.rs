@@ -21,7 +21,10 @@ pub struct Buffer {
 }
 
 pub fn lend(pool: &Arc<Pool>, len: u64) -> Buffer {
-    Buffer { len, pool: Arc::downgrade(pool) }
+    Buffer {
+        len,
+        pool: Arc::downgrade(pool),
+    }
 }
 
 pub fn pool_capacity(buf: &Buffer) -> Option<u64> {
@@ -29,7 +32,10 @@ pub fn pool_capacity(buf: &Buffer) -> Option<u64> {
 }
 
 pub fn orphan(len: u64) -> Buffer {
-    Buffer { len, pool: Weak::new() }
+    Buffer {
+        len,
+        pool: Weak::new(),
+    }
 }
 
 pub fn share(buf: &Buffer) -> Weak<Pool> {

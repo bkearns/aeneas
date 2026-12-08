@@ -190,7 +190,9 @@ test-%: build-dev
 # Single-file test crates with #[cfg(test)]
 CARGO_TEST_FILES := $(shell grep -rl 'cfg(test)' $(INPUTS_DIR)/*.rs 2>/dev/null | grep -v '~$$')
 # Directory test crates with Cargo.toml
-CARGO_TEST_DIRS := $(shell find $(INPUTS_DIR) -mindepth 2 -name Cargo.toml -exec dirname {} \;)
+# A crate vendored under a test (its vendor/ directory) is a dependency, not a test crate: its own
+# tests need dev-dependencies the offline check does not have.
+CARGO_TEST_DIRS := $(shell find $(INPUTS_DIR) -mindepth 2 -path "*/vendor" -prune -o -name Cargo.toml -exec dirname {} \;)
 
 .PHONY: cargo-test
 cargo-test:
