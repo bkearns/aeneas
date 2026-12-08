@@ -1,8 +1,11 @@
 /- Boundary models: Rust items this library models as opaque on purpose, and the check that
 keeps the list honest at `lake build Aeneas`.
 
-A boundary model is sound and claims nothing: every operation is an uninterpreted function and
-every type unfolds to an opaque carrier. Downstream gap reports (ferrosa's
+A boundary model claims nothing about what its operations do: every operation is an
+uninterpreted function and every type unfolds to an opaque carrier. Each model's file header
+states what that does not capture; the limit they share is that calls are functions of their
+arguments, so a proof must not relate two calls on the same handle, and no `sorryAx` marks a
+proof that does. Downstream gap reports (ferrosa's
 `scripts/lean_gap_report.py`) read `boundaryModels` below and count these as their own class,
 never as a closed `sorry`.
 
@@ -20,9 +23,37 @@ A name passes when it is
 * an `opaque` or an `axiom` (an uninterpreted operation), or
 * a definition whose body, under its binders, is an `opaque` carrier (a boundary type such as
   `OnceLock T := OnceLockState`).
+
+Extracted code also reaches boundary models through library definitions it names instead: a
+trait instance such as `MutexGuard.Insts.CoreOpsDerefDeref` holds the opaque `deref`, and a
+caller that dereferences a guard names the instance, not the method. `boundaryUsers` lists every
+such definition with the boundary models and other users its body names, so the gap report can
+follow them too. Without it, a `sorry` stub that became a boundary model reached through an
+instance would look closed. The build computes the users (every library definition whose body
+reaches a boundary model, directly or through another user) and fails unless `boundaryUsers`
+lists exactly them, with exactly those edges. Users are followed, never counted.
+
+This module imports the whole library except itself, so that the computed users cover all of it.
 -/
 module
-public import Aeneas.Std.Std.Sync
+public import Aeneas.Std.Alloc
+public import Aeneas.Std.Array
+public import Aeneas.Std.Core
+public import Aeneas.Std.Futures
+public import Aeneas.Std.Primitives
+public import Aeneas.Std.PrimitivesLemmas
+public import Aeneas.Std.RawPtr
+public import Aeneas.Std.Scalar
+public import Aeneas.Std.Slice
+public import Aeneas.Std.SliceDef
+public import Aeneas.Std.SliceIter
+public import Aeneas.Std.Std
+public import Aeneas.Std.String
+public import Aeneas.Std.StringDef
+public import Aeneas.Std.StringIter
+public import Aeneas.Std.Target
+public import Aeneas.Data.Tuples
+public import Aeneas.Std.RangeIter
 public meta import Lean
 public section
 
@@ -64,6 +95,62 @@ meta def checkEdges (env : Environment) (listed : List Name) (n : Name) (deps : 
   let want := mentions env listed n
   let have_ := deps.toArray.qsort (· < ·) |>.toList
   if want == have_ then none else some s!"{n}: its type mentions {want}, listed {have_}"
+
+/-- `n` without the `Aeneas.Std` prefix, as extracted code writes it. -/
+meta def short (n : Name) : Name := n.replacePrefix `Aeneas.Std .anonymous
+
+/-- Sorted, as strings. -/
+meta def sorted (ns : _root_.Array Name) : List String :=
+  (ns.map toString).qsort (· < ·) |>.toList
+
+/-- Every library definition that is not itself a boundary model, with the constants its body
+uses. Auxiliary declarations (`match_1`, `_proof_1`) are left out: they are reached only through
+the definition that owns them. -/
+meta def libraryDefs (env : Environment) (models : Std.HashSet Name) : _root_.Array (Name × _root_.Array Name) :=
+  env.constants.fold (init := #[]) fun acc n info =>
+    match info with
+    | .defnInfo d =>
+      if (`Aeneas.Std).isPrefixOf n && !n.isInternalDetail && !models.contains n
+          && !(`Aeneas.Std.BoundaryManifest).isPrefixOf n then
+        acc.push (n, d.value.getUsedConstants.filter (· != n))
+      else acc
+    | _ => acc
+
+/-- One round: add every definition whose body names something already reached. -/
+meta def reachStep (defs : _root_.Array (Name × _root_.Array Name)) (reached : Std.HashSet Name) :
+    Std.HashSet Name :=
+  defs.foldl (init := reached) fun s (n, used) =>
+    if used.any reached.contains then s.insert n else s
+
+/-- Iterate `reachStep` to its fixed point. Each round that does not stop adds a definition, so
+`defs.size + 1` rounds always suffice. -/
+meta def reachFix (defs : _root_.Array (Name × _root_.Array Name)) : Nat → Std.HashSet Name → Std.HashSet Name
+  | 0, s => s
+  | k + 1, s =>
+    let s' := reachStep defs s
+    if s'.size == s.size then s else reachFix defs k s'
+
+/-- The users of the listed boundary models, each with the models and users its body names. -/
+meta def computeUsers (env : Environment) (listed : List Name) : List (String × List String) :=
+  let models : Std.HashSet Name := listed.foldl (fun s m => s.insert (full m)) {}
+  let defs := libraryDefs env models
+  let reached := reachFix defs (defs.size + 1) models
+  let users := defs.filter fun (n, _) => reached.contains n && !models.contains n
+  let entries := users.map fun (n, used) =>
+    (toString (short n), sorted ((used.filter reached.contains).map short))
+  (entries.qsort (·.1 < ·.1)).toList
+
+/-- `none` when `boundaryUsers` is exactly `want`, otherwise what differs, as entries to paste. -/
+meta def checkUsers (want : List (String × List String)) (listed : List (String × List String)) :
+    List String :=
+  let norm := fun (es : List (String × List String)) =>
+    es.map (fun (n, ds) => (n, ds.toArray.qsort (· < ·) |>.toList))
+  let want := norm want
+  let have_ := norm listed
+  let missing := want.filter (!have_.contains ·)
+  let extra := have_.filter (!want.contains ·)
+  (missing.map fun (n, ds) => s!"missing user: (\"{n}\", {ds})") ++
+  (extra.map fun (n, ds) => s!"not a user, or wrong edges: (\"{n}\", {ds})")
 
 /-- Names as extracted code writes them (it opens `Aeneas.Std`), each with the boundary models
 its type mentions. One entry per boundary type or operation; carriers (`…State`) are not
@@ -156,6 +243,15 @@ meta def boundaryModels : List (String × List String) := [
   ("std.sync.once_lock.OnceLock.get_or_init", ["std.sync.once_lock.OnceLock"])
 ]
 
+/-- Library definitions whose bodies reach a boundary model, as extracted code writes them, each
+with the boundary models and other users its body names. Computed and checked below. -/
+meta def boundaryUsers : List (String × List String) := [
+  ("std.sync.poison.PoisonError.Insts.CoreFmtDebug",
+    ["std.sync.poison.PoisonError",
+     "std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt"]),
+  ("std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt", ["std.sync.poison.PoisonError"])
+]
+
 run_cmd do
   let env ← getEnv
   let listed := boundaryModels.map (·.1.toName)
@@ -163,7 +259,8 @@ run_cmd do
     throwError "boundaryModels lists nothing"
   let bad := listed.filterMap (check env)
   let edges := boundaryModels.filterMap fun (n, deps) => checkEdges env listed n.toName deps
-  unless bad.isEmpty && edges.isEmpty do
-    throwError m!"boundaryModels is out of step with the library:\n{"\n".intercalate (bad ++ edges)}"
+  let users := checkUsers (computeUsers env listed) boundaryUsers
+  unless bad.isEmpty && edges.isEmpty && users.isEmpty do
+    throwError m!"boundaryModels is out of step with the library:\n{"\n".intercalate (bad ++ edges ++ users)}"
 
 end Aeneas.Std.BoundaryManifest
