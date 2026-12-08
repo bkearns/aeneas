@@ -6,11 +6,22 @@ reference by value, so the change a call makes is not visible to the next call o
 value. A value model would therefore be unsound. For example, if `Atomic T` were `T`, a
 `load` after a `store` would return the old value.
 
-So every type here is opaque, and every operation is an uninterpreted function. A proof about
-a caller has to hold for every value these operations could return. That is sound, and it
-proves nothing about the synchronisation itself: what a lock protects, what an atomic
-counted, or whether a `OnceLock` was filled. Those properties stay outside the extraction,
-as they did when these were `sorry`.
+So every type here is opaque, and every operation is an uninterpreted function. Nothing is
+claimed about the synchronisation itself: what a lock protects, what an atomic counted, or
+whether a `OnceLock` was filled. Those properties stay outside the extraction, as they did
+when these were `sorry`.
+
+What the model does not capture, and what a proof must therefore not use:
+
+* **Calls are functions of their arguments.** Two calls on the same handle return the same
+  value in the model, because Lean functions are deterministic. Rust promises nothing of the
+  kind: a `store` in between, another thread, or a dropped `Arc` can change the result. A
+  proof that uses one call's result as an arbitrary value is sound; a proof that relates two
+  calls on the same handle ("the second `load` equals the first") is not.
+* **No `sorryAx` marks such a proof.** The `sorry` stubs these replace had the same
+  determinism, but `#print axioms` showed `sorryAx` on anything that used them. An `opaque`
+  declaration adds no axiom, so that warning is gone. This is the reason these are counted
+  as their own class (`boundaryModels` in `BoundaryManifest.lean`) rather than as closed.
 
 Each type is a definition that unfolds to an opaque carrier that does not mention its type
 parameters, for example `OnceLock T := OnceLockState`. A Rust type can hold itself through
@@ -22,8 +33,10 @@ soundness: no operation says anything about the value inside.
 Every type parameter is universe-polymorphic, as the `sorry` stubs these replace were: ferrosa
 keeps `Arc<dyn Fn ..>` (a type in `Type (u+1)`) inside `OnceLock<RwLock<Vec<..>>>`.
 
-The one exception is `Debug` for `PoisonError`, modelled like every other `Debug` impl here. What changes is that the code around them elaborates
-and can be reasoned about on its own terms.
+The one exception is `Debug` for `PoisonError`, modelled like every other `Debug` impl here.
+
+What changes from the `sorry` stubs is that the code around these types elaborates and can
+be reasoned about on its own terms, within the limits above.
 -/
 module
 public import Aeneas.Std.Core.Fmt
