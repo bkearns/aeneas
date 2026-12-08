@@ -1189,47 +1189,80 @@ let export_trait_impl (fmt : Format.formatter) (_config : gen_config)
     Extract.extract_trait_impl ctx fmt ~is_rec trait_impl;
     EmitJson.record_trait_impl_if_enabled ctx trait_impl)
 
-(** Print one declaration group, all or nothing.
-
-    The group goes to a formatter of its own first, and reaches [fmt] only once
-    it is complete. Printing straight to [fmt] and swallowing a [CFailure] left
-    whatever the group had printed so far -- half a body, a [lift (] with no
-    argument -- and the boxes it had opened. Every later declaration was then
-    printed inside those boxes, drifting right until Lean's column-sensitive
-    parser rejected them: in one crate a single failed body cost 700 parse
-    errors over the next 130,000 lines. A failed group now leaves a comment
-    naming it; the failure itself was already reported when [CFailure] was
-    raised. *)
-let export_decl_group_isolated (fmt : Format.formatter)
-    (export : Format.formatter -> declaration_group -> unit)
-    (g : declaration_group) : unit =
+(** Print [print] into a formatter of its own; [Some text] if it completed,
+    [None] if it raised [CFailure]. The formatter copies [fmt]'s margins and
+    opens the same vertical box at indentation 0, so the text is what [fmt]
+    would have printed. *)
+let render_isolated (fmt : Format.formatter) (print : Format.formatter -> unit)
+    : string option =
   let buf = Buffer.create 4096 in
   let gfmt = Format.formatter_of_buffer buf in
-  Format.pp_set_margin gfmt (Format.pp_get_margin fmt ());
-  Format.pp_set_max_indent gfmt (Format.pp_get_max_indent fmt ());
+  (* Both limits at once: setting the margin and then the maximum indentation one at a time
+     depends on the order and on the previous geometry, and a wrong margin re-breaks every line
+     of the file. Checked, because a mismatch would show up only as a reformatted file. *)
+  let geometry = Format.pp_get_geometry fmt () in
+  Format.pp_set_geometry gfmt ~max_indent:geometry.max_indent
+    ~margin:geometry.margin;
+  assert (Format.pp_get_geometry gfmt () = geometry);
+  (* The file's formatter measures text in bytes ([extract_file]); OCaml 5.4+ defaults to UTF-8
+     scalar width, which re-breaks every line holding a [×] or a [→]. *)
+  FormatCompat.use_byte_width gfmt;
   Format.pp_open_vbox gfmt 0;
   let ok =
     try
-      export gfmt g;
+      print gfmt;
       true
     with CFailure _ -> false
   in
   Format.pp_close_box gfmt ();
   Format.pp_print_flush gfmt ();
-  if ok then
-    (* [fmt] is in the file's vertical box at indentation 0, so a break there is a newline at
-       column 0: the group's lines are replayed exactly, and [fmt] keeps its own box state. *)
-    List.iteri
-      (fun i line ->
-        if i > 0 then Format.pp_print_break fmt 0 0;
-        Format.pp_print_string fmt line)
-      (String.split_on_char '\n' (Buffer.contents buf))
-  else (
-    Format.pp_print_break fmt 0 0;
-    Format.pp_print_string fmt
-      "/- aeneas: a declaration group could not be extracted; see the errors \
-       reported above. -/";
-    Format.pp_print_break fmt 0 0)
+  if ok then Some (Buffer.contents buf) else None
+
+(** Replay rendered text into [fmt]. [fmt] is in the file's vertical box at
+    indentation 0, so a break there is a newline at column 0: the lines come out
+    exactly as rendered, and [fmt] keeps its own box state. *)
+let replay (fmt : Format.formatter) (text : string) : unit =
+  List.iteri
+    (fun i line ->
+      if i > 0 then Format.pp_print_break fmt 0 0;
+      Format.pp_print_string fmt line)
+    (String.split_on_char '\n' text)
+
+(** Print one declaration group, all or nothing.
+
+    Printing straight to the file's formatter and swallowing a [CFailure] left
+    whatever the group had printed so far -- half a body, a [lift (] with no
+    argument -- and the boxes it had opened. Every later declaration was then
+    printed inside those boxes, drifting right until Lean's column-sensitive
+    parser rejected them: in one crate, 67 failed bodies cost 700 parse errors
+    over the following 130,000 lines.
+
+    A group that fails is printed again by [hole]: its functions with their
+    signatures and a [sorry] body, so a caller still names something and the gap
+    is counted as a [sorry] rather than as an unknown identifier at every use.
+    If that fails too, a comment names the group. The failure itself was
+    reported when [CFailure] was raised. *)
+let export_decl_group_isolated (fmt : Format.formatter)
+    ~(export : Format.formatter -> declaration_group -> unit)
+    ~(hole : Format.formatter -> declaration_group -> unit)
+    ~(describe : declaration_group -> string) (g : declaration_group) : unit =
+  if Config.backend () <> Lean then
+    (* The Coq, F* and HOL4 printers close boxes they did not open (an empty record followed by
+       its [Arguments], for one), so a group printed in a box of its own loses its line breaks.
+       They keep printing straight to the file, as before. *)
+    try export fmt g with CFailure _ -> ()
+  else
+    match render_isolated fmt (fun gfmt -> export gfmt g) with
+    | Some text -> replay fmt text
+    | None -> (
+        match render_isolated fmt (fun gfmt -> hole gfmt g) with
+        | Some text -> replay fmt text
+        | None ->
+            Format.pp_print_break fmt 0 0;
+            Format.pp_print_string fmt
+              ("/- aeneas: could not extract " ^ describe g
+             ^ "; see the errors reported above. -/");
+            Format.pp_print_break fmt 0 0)
 
 (** A generic utility to generate the extracted definitions: as we may want to
     split the definitions between different files (or not), we can control what
@@ -1563,8 +1596,71 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
      above: [split-files] turns [extract_types] and [extract_trait_decls] off for the functions
      file, so nesting it under those flags emitted an empty [Funs.lean] -- a model with no
      definitions, and every proof about it then failed on an unknown constant. *)
+  (* A function group that failed is printed again as holes: the signatures, with [sorry] bodies
+     and none of the loop or body helpers the real body would have used. *)
+  let export_decl_group_hole (fmt : Format.formatter) (dg : declaration_group) :
+      unit =
+    let as_hole (pf : pure_fun_translation) : pure_fun_translation =
+      { f = { pf.f with body = None }; loops = []; bodies = [] }
+    in
+    let funs ids =
+      List.filter_map
+        (fun id -> ExtractBase.ctx_lookup_fun_decl_info ctx id)
+        ids
+      |> List.filter (fun (pf : pure_fun_translation) ->
+             not pf.f.is_global_decl_body)
+    in
+    match dg with
+    | FunGroup (NonRecGroup id) ->
+        export_functions_group fmt config ctx (List.map as_hole (funs [ id ]))
+    | FunGroup (RecGroup ids) ->
+        export_functions_group fmt config ctx (List.map as_hole (funs ids))
+    | MixedGroup g ->
+        (* Functions mutually recursive with trait implementations (a [Debug] impl for a recursive
+           type calls itself through the impl). With the functions as holes the recursion is gone:
+           the holes come first, then the implementations that name them. A group that also holds
+           a type, a trait declaration or a global has no such form. *)
+        let ids = Charon.GAstUtils.g_declaration_group_to_list g in
+        let fun_ids, impl_ids =
+          List.fold_right
+            (fun id (fs, is) ->
+              match id with
+              | IdFun id -> (id :: fs, is)
+              | IdTraitImpl id -> (fs, id :: is)
+              | _ ->
+                  [%craise_opt_span] None
+                    "a mixed group with a type, trait declaration or global \
+                     has no hole form")
+            ids ([], [])
+        in
+        List.iter
+          (fun pf -> export_functions_group fmt config ctx [ as_hole pf ])
+          (funs fun_ids);
+        if config.extract_trait_impls && config.extract_transparent then
+          List.iter (export_trait_impl fmt config ctx ~is_rec:false) impl_ids
+    | _ -> [%craise_opt_span] None "no hole form for this declaration group"
+  in
+  let describe (dg : declaration_group) : string =
+    let fun_names ids =
+      List.filter_map
+        (fun id -> ExtractBase.ctx_lookup_fun_decl_info ctx id)
+        ids
+      |> List.map (fun (pf : pure_fun_translation) ->
+             name_to_string ctx.trans_ctx pf.f.item_meta.name)
+      |> String.concat ", "
+    in
+    match dg with
+    | FunGroup (NonRecGroup id) -> "function " ^ fun_names [ id ]
+    | FunGroup (RecGroup ids) -> "functions " ^ fun_names ids
+    | TypeGroup _ -> "a type declaration group"
+    | GlobalGroup _ -> "a global"
+    | TraitDeclGroup _ -> "a trait declaration group"
+    | TraitImplGroup _ -> "a trait implementation group"
+    | MixedGroup _ -> "a mixed declaration group"
+  in
   List.iter
-    (export_decl_group_isolated fmt export_decl_group)
+    (export_decl_group_isolated fmt ~export:export_decl_group
+       ~hole:export_decl_group_hole ~describe)
     (Option.get ctx.crate.declarations)
 
 type extract_file_info = {
