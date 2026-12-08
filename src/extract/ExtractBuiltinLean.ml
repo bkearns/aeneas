@@ -10,6 +10,9 @@ let lean_builtin_types =
     mk_type "alloc::string::String" "String";
     (* file: "Aeneas/Std/Alloc/Sync.lean", line: 24 *)
     mk_type "alloc::sync::Arc" "alloc.sync.Arc";
+    (* file: "Aeneas/Std/Alloc/Weak.lean", line: 36 *)
+    mk_type "alloc::sync::Weak" "alloc.sync.Weak"
+      ~keep_params:(Some [ true; false ]);
     (* file: "Aeneas/Std/Alloc/Vec.lean", line: 30 *)
     mk_type "alloc::vec::Vec" "alloc.vec.Vec"
       ~kind:(KStruct [ ("slice", Some "slice") ]);
@@ -296,6 +299,11 @@ let lean_builtin_funs =
       ~can_fail:false ~lift:false;
     (* file: "Aeneas/Std/Alloc/Slice.lean", line: 11 *)
     mk_fun "alloc::slice::{[@T]}::to_vec" "alloc.slice.Slice.to_vec";
+    (* file: "Aeneas/Std/Alloc/Weak.lean", line: 39 *)
+    mk_fun "alloc::sync::{alloc::sync::Arc<@T>}::downgrade"
+      "alloc.sync.Arc.downgrade"
+      ~keep_params:(Some [ true; false ])
+      ~keep_trait_clauses:(Some [ false ]);
     (* file: "Aeneas/Std/Alloc/Sync.lean", line: 27 *)
     mk_fun "alloc::sync::{alloc::sync::Arc<@T>}::new" "alloc.sync.Arc.new"
       ~can_fail:false;
@@ -304,11 +312,24 @@ let lean_builtin_funs =
       "alloc.sync.Arc.try_unwrap"
       ~keep_params:(Some [ true; false ])
       ~can_fail:false;
+    (* file: "Aeneas/Std/Alloc/Weak.lean", line: 46 *)
+    mk_fun "alloc::sync::{alloc::sync::Weak<@T, @A>}::upgrade"
+      "alloc.sync.Weak.upgrade"
+      ~keep_params:(Some [ true; false ])
+      ~keep_trait_clauses:(Some [ false ]);
+    (* file: "Aeneas/Std/Alloc/Weak.lean", line: 43 *)
+    mk_fun "alloc::sync::{alloc::sync::Weak<@T, alloc::alloc::Global>}::new"
+      "alloc.sync.WeakTGlobal.new";
     (* file: "Aeneas/Std/Alloc/Sync.lean", line: 54 *)
     mk_fun "alloc::sync::{core::clone::Clone<alloc::sync::Arc<@T>>}::clone"
       "alloc.sync.Arc.clone"
       ~keep_params:(Some [ true; false ])
       ~keep_trait_clauses:(Some [ false ]) ~can_fail:false;
+    (* file: "Aeneas/Std/Alloc/Weak.lean", line: 51 *)
+    mk_fun "alloc::sync::{core::clone::Clone<alloc::sync::Weak<@T, @A>>}::clone"
+      "alloc.sync.Weak.Insts.CoreCloneClone.clone"
+      ~keep_params:(Some [ true; false ])
+      ~keep_trait_clauses:(Some [ false ]);
     (* file: "Aeneas/Std/Alloc/Sync.lean", line: 41 *)
     mk_fun
       "alloc::sync::{core::ops::deref::Deref<alloc::sync::Arc<@T>, @T>}::deref"
@@ -2066,6 +2087,11 @@ let lean_builtin_trait_impls =
     (* file: "Aeneas/Std/Alloc/Sync.lean", line: 59 *)
     mk_trait_impl "core::clone::Clone<alloc::sync::Arc<@T>>"
       "core.clone.CloneArc"
+      ~keep_params:(Some [ true; false ])
+      ~keep_trait_clauses:(Some [ false ]);
+    (* file: "Aeneas/Std/Alloc/Weak.lean", line: 57 *)
+    mk_trait_impl "core::clone::Clone<alloc::sync::Weak<@T, @A>>"
+      "alloc.sync.Weak.Insts.CoreCloneClone"
       ~keep_params:(Some [ true; false ])
       ~keep_trait_clauses:(Some [ false ]);
     (* file: "Aeneas/Std/Alloc/Vec.lean", line: 595 *)

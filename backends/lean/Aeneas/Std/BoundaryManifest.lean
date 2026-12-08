@@ -285,21 +285,25 @@ meta def boundaryModels : List (String × List String) := [
     ["arc_swap.strategy.hybrid.HybridProtection",
      "arc_swap.strategy.hybrid.HybridStrategy",
      "core.sync.atomic.Atomic",
-     "core.sync.atomic.private.Align8"])
+     "core.sync.atomic.private.Align8"]),
+  ("alloc.sync.Weak", []),
+  ("alloc.sync.Arc.downgrade", ["alloc.sync.Weak"]),
+  ("alloc.sync.WeakTGlobal.new", ["alloc.sync.Weak"]),
+  ("alloc.sync.Weak.upgrade", ["alloc.sync.Weak"]),
+  ("alloc.sync.Weak.Insts.CoreCloneClone.clone", ["alloc.sync.Weak"])
 ]
 
 /-- Library definitions whose bodies reach a boundary model, as extracted code writes them, each
 with the boundary models and other users its body names. Computed and checked below. -/
 meta def boundaryUsers : List (String × List String) := [
-  ("std.sync.poison.PoisonError.Insts.CoreFmtDebug",
-    ["std.sync.poison.PoisonError",
-     "std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt"]),
-  ("std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt", ["std.sync.poison.PoisonError"]),
   ("Shared0T.Insts.Arc_swapAs_rawAsRaw", ["Shared0T.Insts.Arc_swapAs_rawAsRaw.as_raw"]),
   ("alloc.sync.Arc.Insts.Arc_swapRef_cntRefCnt",
     ["alloc.sync.Arc.Insts.Arc_swapRef_cntRefCnt.as_ptr",
      "alloc.sync.Arc.Insts.Arc_swapRef_cntRefCnt.from_ptr",
      "alloc.sync.Arc.Insts.Arc_swapRef_cntRefCnt.into_ptr"]),
+  ("alloc.sync.Weak.Insts.CoreCloneClone",
+    ["alloc.sync.Weak",
+     "alloc.sync.Weak.Insts.CoreCloneClone.clone"]),
   ("arc_swap.strategy.hybrid.HybridProtection.Insts.Arc_swapStrategySealedProtected",
     ["arc_swap.strategy.hybrid.HybridProtection",
      "arc_swap.strategy.hybrid.HybridProtection.Insts.Arc_swapStrategySealedProtected.from_inner",
@@ -363,7 +367,11 @@ meta def boundaryUsers : List (String × List String) := [
   ("core.option.Option.Insts.Arc_swapRef_cntRefCnt",
     ["core.option.Option.Insts.Arc_swapRef_cntRefCnt.as_ptr",
      "core.option.Option.Insts.Arc_swapRef_cntRefCnt.from_ptr",
-     "core.option.Option.Insts.Arc_swapRef_cntRefCnt.into_ptr"])
+     "core.option.Option.Insts.Arc_swapRef_cntRefCnt.into_ptr"]),
+  ("std.sync.poison.PoisonError.Insts.CoreFmtDebug",
+    ["std.sync.poison.PoisonError",
+     "std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt"]),
+  ("std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt", ["std.sync.poison.PoisonError"])
 ]
 
 run_cmd do
