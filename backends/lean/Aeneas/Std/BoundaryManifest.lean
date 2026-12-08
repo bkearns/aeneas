@@ -240,7 +240,13 @@ meta def boundaryModels : List (String × List String) := [
   ("std.sync.once_lock.OnceLock.new", ["std.sync.once_lock.OnceLock"]),
   ("std.sync.once_lock.OnceLock.get", ["std.sync.once_lock.OnceLock"]),
   ("std.sync.once_lock.OnceLock.set", ["std.sync.once_lock.OnceLock"]),
-  ("std.sync.once_lock.OnceLock.get_or_init", ["std.sync.once_lock.OnceLock"])
+  ("std.sync.once_lock.OnceLock.get_or_init", ["std.sync.once_lock.OnceLock"]),
+  -- alloc::sync::Weak (Aeneas/Std/Alloc/Weak.lean)
+  ("alloc.sync.Weak", []),
+  ("alloc.sync.Arc.downgrade", ["alloc.sync.Weak"]),
+  ("alloc.sync.WeakTGlobal.new", ["alloc.sync.Weak"]),
+  ("alloc.sync.Weak.upgrade", ["alloc.sync.Weak"]),
+  ("alloc.sync.Weak.Insts.CoreCloneClone.clone", ["alloc.sync.Weak"])
 ]
 
 /-- Library definitions whose bodies reach a boundary model, as extracted code writes them, each
@@ -249,7 +255,10 @@ meta def boundaryUsers : List (String × List String) := [
   ("std.sync.poison.PoisonError.Insts.CoreFmtDebug",
     ["std.sync.poison.PoisonError",
      "std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt"]),
-  ("std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt", ["std.sync.poison.PoisonError"])
+  ("std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt", ["std.sync.poison.PoisonError"]),
+  ("alloc.sync.Weak.Insts.CoreCloneClone",
+    ["alloc.sync.Weak",
+     "alloc.sync.Weak.Insts.CoreCloneClone.clone"])
 ]
 
 run_cmd do
