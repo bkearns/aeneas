@@ -193,6 +193,14 @@ let lean_builtin_types =
     mk_type "futures_util::stream::stream::map::Map"
       "futures_util.stream.stream.map.Map"
       ~kind:(KStruct [ ("stream", Some "stream"); ("f", Some "f") ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 45 *)
+    mk_type "std::collections::hash::map::HashMap"
+      "std.collections.hash.map.HashMap"
+      ~keep_params:(Some [ true; true; true; false ])
+      ~kind:(KStruct [ ("entries", Some "entries") ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 28 *)
+    mk_type "std::hash::random::RandomState" "std.hash.random.RandomState"
+      ~kind:(KStruct [ ("k0", Some "k0"); ("k1", Some "k1") ]);
   ]
 
 let lean_builtin_consts = []
@@ -423,6 +431,9 @@ let lean_builtin_funs =
       "core.array.Array.index_mut";
     (* file: "Aeneas/Std/Core/CoreOption.lean", line: 122 *)
     mk_fun "core::bool::{bool}::then" "core.bool.Bool.then";
+    (* file: "Aeneas/Std/Core/Borrow.lean", line: 15 *)
+    mk_fun "core::borrow::{core::borrow::Borrow<@T, @T>}::borrow"
+      "core.borrow.Borrow.Blanket.borrow" ~can_fail:false;
     (* file: "Aeneas/Std/Core/Core.lean", line: 115 *)
     mk_fun "core::clone::impls::{core::clone::Clone<&'0 @T>}::clone"
       "core.clone.impls.CloneShared.clone";
@@ -1350,6 +1361,64 @@ let lean_builtin_funs =
       "core.str.iter.IteratorChars.next";
     (* file: "Aeneas/Std/StringIter.lean", line: 31 *)
     mk_fun "core::str::{str}::chars" "core.str.Str.chars";
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 139 *)
+    mk_fun
+      "std::collections::hash::map::{core::clone::Clone<std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>>}::clone"
+      "std.collections.hash.map.HashMap.clone"
+      ~keep_params:(Some [ true; true; true; false ])
+      ~keep_trait_clauses:(Some [ true; true; false; false ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 93 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::contains_key"
+      "std.collections.hash.map.HashMap.contains_key"
+      ~keep_params:(Some [ true; true; true; false; true; false ])
+      ~keep_trait_clauses:(Some [ false; false; false; true; false; true ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 82 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::get"
+      "std.collections.hash.map.HashMap.get"
+      ~keep_params:(Some [ true; true; true; false; true; false ])
+      ~keep_trait_clauses:(Some [ false; false; false; true; false; true ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 104 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::insert"
+      "std.collections.hash.map.HashMap.insert"
+      ~keep_params:(Some [ true; true; true; false; false ])
+      ~keep_trait_clauses:(Some [ true; false; false ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 75 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::is_empty"
+      "std.collections.hash.map.HashMap.is_empty"
+      ~keep_params:(Some [ true; true; true; false ])
+      ~can_fail:false;
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 68 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::len"
+      "std.collections.hash.map.HashMap.len"
+      ~keep_params:(Some [ true; true; true; false ])
+      ~can_fail:false;
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 123 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, @S, @A>}::remove"
+      "std.collections.hash.map.HashMap.remove"
+      ~keep_params:(Some [ true; true; true; false; true; false ])
+      ~keep_trait_clauses:(Some [ false; false; false; true; false; true ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 61 *)
+    mk_fun
+      "std::collections::hash::map::{std::collections::hash::map::HashMap<@K, \
+       @V, std::hash::random::RandomState, alloc::alloc::Global>}::new"
+      "std.collections.hash.map.HashMapKVRandomStateGlobal.new" ~can_fail:false;
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 34 *)
+    mk_fun
+      "std::hash::random::{core::clone::Clone<std::hash::random::RandomState>}::clone"
+      "std.hash.random.RandomState.clone" ~can_fail:false;
     (* file: "Aeneas/Std/Std/Io.lean", line: 7 *)
     mk_fun "std::io::stdio::_print" "std.io.stdio._print";
   ]
@@ -1360,6 +1429,9 @@ let lean_builtin_trait_decls =
     mk_trait_decl "core::alloc::global::GlobalAlloc"
       "core.alloc.global.GlobalAlloc"
       ~methods:[ ("alloc", "alloc"); ("dealloc", "dealloc") ];
+    (* file: "Aeneas/Std/Core/Borrow.lean", line: 10 *)
+    mk_trait_decl "core::borrow::Borrow" "core.borrow.Borrow"
+      ~methods:[ ("borrow", "borrow") ];
     (* file: "Aeneas/Std/Core/Core.lean", line: 22 *)
     mk_trait_decl "core::clone::Clone" "core.clone.Clone"
       ~methods:[ ("clone", "clone"); ("clone_from", "clone_from") ]
@@ -1564,6 +1636,8 @@ let lean_builtin_trait_decls =
 
 let lean_builtin_trait_impls =
   [
+    (* file: "Aeneas/Std/Core/Borrow.lean", line: 19 *)
+    mk_trait_impl "core::borrow::Borrow<@T, @T>" "core.borrow.Borrow.Blanket";
     (* file: "Aeneas/Std/Alloc/Boxed.lean", line: 48 *)
     mk_trait_impl "core::clone::Clone<Box<@T>>" "core.clone.CloneBox"
       ~keep_params:(Some [ true; false ])
@@ -1585,6 +1659,15 @@ let lean_builtin_trait_impls =
       ~keep_trait_clauses:(Some [ true; false ]);
     (* file: "Aeneas/Std/Core/Core.lean", line: 36 *)
     mk_trait_impl "core::clone::Clone<bool>" "core.clone.CloneBool";
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 151 *)
+    mk_trait_impl
+      "core::clone::Clone<std::collections::hash::map::HashMap<@K, @V, @S, @A>>"
+      "core.clone.CloneHashMap"
+      ~keep_params:(Some [ true; true; true; false ])
+      ~keep_trait_clauses:(Some [ true; true; false; false ]);
+    (* file: "Aeneas/Std/Std/Collections/HashMap.lean", line: 40 *)
+    mk_trait_impl "core::clone::Clone<std::hash::random::RandomState>"
+      "core.clone.CloneRandomState";
     (* file: "Aeneas/Std/Core/Cmp.lean", line: 255 *)
     mk_trait_impl "core::cmp::PartialEq<&'a @A, &'b @B>"
       "core.cmp.PartialEqShared";
