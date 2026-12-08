@@ -86,12 +86,13 @@ def reset_hits (counters : Counters) : Result Unit := do
 def bump (cell : std.sync.poison.mutex.Mutex Std.U32) : Result Std.U32 := do
   let r ← std.sync.poison.mutex.Mutex.lock cell
   let guard ←
-    core.result.Result.expect (core.fmt.DebugPoisonError
+    core.result.Result.expect (std.sync.poison.PoisonError.Insts.CoreFmtDebug
       (std.sync.poison.mutex.MutexGuard Std.U32)) r (toStr "poisoned")
-  let (i, deref_mut_back) ← std.sync.poison.mutex.MutexGuard.deref_mut guard
+  let (i, deref_mut_back) ←
+    std.sync.poison.mutex.MutexGuard.Insts.CoreOpsDerefDerefMut.deref_mut guard
   let i1 ← i + 1#u32
   let guard1 := deref_mut_back i1
-  std.sync.poison.mutex.MutexGuard.deref guard1
+  std.sync.poison.mutex.MutexGuard.Insts.CoreOpsDerefDeref.deref guard1
 
 /-- [sync_boundary::read_shared]:
     Source: 'tests/src/sync_boundary.rs', lines 56:0-58:1
@@ -100,9 +101,9 @@ def read_shared
   (cell : std.sync.poison.rwlock.RwLock Std.U32) : Result Std.U32 := do
   let r ← std.sync.poison.rwlock.RwLock.read cell
   let rlrg ←
-    core.result.Result.expect (core.fmt.DebugPoisonError
+    core.result.Result.expect (std.sync.poison.PoisonError.Insts.CoreFmtDebug
       (std.sync.poison.rwlock.RwLockReadGuard Std.U32)) r (toStr "poisoned")
-  std.sync.poison.rwlock.RwLockReadGuard.deref rlrg
+  std.sync.poison.rwlock.RwLockReadGuard.Insts.CoreOpsDerefDeref.deref rlrg
 
 /-- [sync_boundary::write_shared]:
     Source: 'tests/src/sync_boundary.rs', lines 60:0-62:1
@@ -113,9 +114,11 @@ def write_shared
   := do
   let r ← std.sync.poison.rwlock.RwLock.write cell
   let rlwg ←
-    core.result.Result.expect (core.fmt.DebugPoisonError
+    core.result.Result.expect (std.sync.poison.PoisonError.Insts.CoreFmtDebug
       (std.sync.poison.rwlock.RwLockWriteGuard Std.U32)) r (toStr "poisoned")
-  let _ ← std.sync.poison.rwlock.RwLockWriteGuard.deref_mut rlwg
+  let _ ←
+    std.sync.poison.rwlock.RwLockWriteGuard.Insts.CoreOpsDerefDerefMut.deref_mut
+      rlwg
   ok ()
 
 /-- [sync_boundary::make_cells]:

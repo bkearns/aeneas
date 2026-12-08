@@ -66,95 +66,83 @@ opaque core.sync.atomic.AtomicState : Type
 @[expose, rust_type "core::sync::atomic::Atomic" (body := .opaque)]
 def core.sync.atomic.Atomic (_T : Type _) (_Storage : Type _) : Type := core.sync.atomic.AtomicState
 
-/-- `Atomic<bool>`. -/
-abbrev core.sync.atomic.AtomicBoolModel :=
-  core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 U8)
-
-/-- `Atomic<u64>`. -/
-abbrev core.sync.atomic.AtomicU64Model :=
-  core.sync.atomic.Atomic U64 (core.sync.atomic.private.Align8 U64)
-
-/-- `Atomic<usize>`. -/
-abbrev core.sync.atomic.AtomicUsizeModel :=
-  core.sync.atomic.Atomic Usize (core.sync.atomic.private.Align8 Usize)
-
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new"]
-opaque core.sync.atomic.AtomicBoolAlign1U8.new : Bool → Result core.sync.atomic.AtomicBoolModel
+opaque core.sync.atomic.AtomicBoolAlign1U8.new : Bool → Result (core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 U8))
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::load"]
 opaque core.sync.atomic.AtomicBoolAlign1U8.load :
-  core.sync.atomic.AtomicBoolModel → core.sync.atomic.Ordering → Result Bool
+  (core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 U8)) → core.sync.atomic.Ordering → Result Bool
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::store"]
 opaque core.sync.atomic.AtomicBoolAlign1U8.store :
-  core.sync.atomic.AtomicBoolModel → Bool → core.sync.atomic.Ordering → Result Unit
+  (core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 U8)) → Bool → core.sync.atomic.Ordering → Result Unit
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::swap"]
 opaque core.sync.atomic.AtomicBoolAlign1U8.swap :
-  core.sync.atomic.AtomicBoolModel → Bool → core.sync.atomic.Ordering → Result Bool
+  (core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 U8)) → Bool → core.sync.atomic.Ordering → Result Bool
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new"]
-opaque core.sync.atomic.AtomicU64Align8U64.new : U64 → Result core.sync.atomic.AtomicU64Model
+opaque core.sync.atomic.AtomicU64Align8U64.new : U64 → Result (core.sync.atomic.Atomic U64 (core.sync.atomic.private.Align8 U64))
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::load"]
 opaque core.sync.atomic.AtomicU64Align8U64.load :
-  core.sync.atomic.AtomicU64Model → core.sync.atomic.Ordering → Result U64
+  (core.sync.atomic.Atomic U64 (core.sync.atomic.private.Align8 U64)) → core.sync.atomic.Ordering → Result U64
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::store"]
 opaque core.sync.atomic.AtomicU64Align8U64.store :
-  core.sync.atomic.AtomicU64Model → U64 → core.sync.atomic.Ordering → Result Unit
+  (core.sync.atomic.Atomic U64 (core.sync.atomic.private.Align8 U64)) → U64 → core.sync.atomic.Ordering → Result Unit
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::swap"]
 opaque core.sync.atomic.AtomicU64Align8U64.swap :
-  core.sync.atomic.AtomicU64Model → U64 → core.sync.atomic.Ordering → Result U64
+  (core.sync.atomic.Atomic U64 (core.sync.atomic.private.Align8 U64)) → U64 → core.sync.atomic.Ordering → Result U64
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_add"]
 opaque core.sync.atomic.AtomicU64Align8U64.fetch_add :
-  core.sync.atomic.AtomicU64Model → U64 → core.sync.atomic.Ordering → Result U64
+  (core.sync.atomic.Atomic U64 (core.sync.atomic.private.Align8 U64)) → U64 → core.sync.atomic.Ordering → Result U64
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_sub"]
 opaque core.sync.atomic.AtomicU64Align8U64.fetch_sub :
-  core.sync.atomic.AtomicU64Model → U64 → core.sync.atomic.Ordering → Result U64
+  (core.sync.atomic.Atomic U64 (core.sync.atomic.private.Align8 U64)) → U64 → core.sync.atomic.Ordering → Result U64
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new"]
 opaque core.sync.atomic.AtomicUsizeAlign8Usize.new :
-  Usize → Result core.sync.atomic.AtomicUsizeModel
+  Usize → Result (core.sync.atomic.Atomic Usize (core.sync.atomic.private.Align8 Usize))
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::load"]
 opaque core.sync.atomic.AtomicUsizeAlign8Usize.load :
-  core.sync.atomic.AtomicUsizeModel → core.sync.atomic.Ordering → Result Usize
+  (core.sync.atomic.Atomic Usize (core.sync.atomic.private.Align8 Usize)) → core.sync.atomic.Ordering → Result Usize
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::store"]
 opaque core.sync.atomic.AtomicUsizeAlign8Usize.store :
-  core.sync.atomic.AtomicUsizeModel → Usize → core.sync.atomic.Ordering → Result Unit
+  (core.sync.atomic.Atomic Usize (core.sync.atomic.private.Align8 Usize)) → Usize → core.sync.atomic.Ordering → Result Unit
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::swap"]
 opaque core.sync.atomic.AtomicUsizeAlign8Usize.swap :
-  core.sync.atomic.AtomicUsizeModel → Usize → core.sync.atomic.Ordering → Result Usize
+  (core.sync.atomic.Atomic Usize (core.sync.atomic.private.Align8 Usize)) → Usize → core.sync.atomic.Ordering → Result Usize
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::fetch_add"]
 opaque core.sync.atomic.AtomicUsizeAlign8Usize.fetch_add :
-  core.sync.atomic.AtomicUsizeModel → Usize → core.sync.atomic.Ordering → Result Usize
+  (core.sync.atomic.Atomic Usize (core.sync.atomic.private.Align8 Usize)) → Usize → core.sync.atomic.Ordering → Result Usize
 
 @[rust_fun
   "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::fetch_sub"]
 opaque core.sync.atomic.AtomicUsizeAlign8Usize.fetch_sub :
-  core.sync.atomic.AtomicUsizeModel → Usize → core.sync.atomic.Ordering → Result Usize
+  (core.sync.atomic.Atomic Usize (core.sync.atomic.private.Align8 Usize)) → Usize → core.sync.atomic.Ordering → Result Usize
 
 /-! ## Locks -/
 
@@ -190,12 +178,12 @@ opaque std.sync.poison.mutex.Mutex.lock {T : Type _} :
 
 @[rust_fun
   "std::sync::poison::mutex::{core::ops::deref::Deref<std::sync::poison::mutex::MutexGuard<'0, @T>, @T>}::deref"]
-opaque std.sync.poison.mutex.MutexGuard.deref {T : Type _} :
+opaque std.sync.poison.mutex.MutexGuard.Insts.CoreOpsDerefDeref.deref {T : Type _} :
   std.sync.poison.mutex.MutexGuard T → Result T
 
 @[rust_fun
   "std::sync::poison::mutex::{core::ops::deref::DerefMut<std::sync::poison::mutex::MutexGuard<'0, @T>, @T>}::deref_mut"]
-opaque std.sync.poison.mutex.MutexGuard.deref_mut {T : Type _} :
+opaque std.sync.poison.mutex.MutexGuard.Insts.CoreOpsDerefDerefMut.deref_mut {T : Type _} :
   std.sync.poison.mutex.MutexGuard T →
     Result (T × (T → std.sync.poison.mutex.MutexGuard T))
 
@@ -238,27 +226,27 @@ opaque std.sync.poison.rwlock.RwLock.write {T : Type _} :
 
 @[rust_fun
   "std::sync::poison::rwlock::{core::ops::deref::Deref<std::sync::poison::rwlock::RwLockReadGuard<'0, @T>, @T>}::deref"]
-opaque std.sync.poison.rwlock.RwLockReadGuard.deref {T : Type _} :
+opaque std.sync.poison.rwlock.RwLockReadGuard.Insts.CoreOpsDerefDeref.deref {T : Type _} :
   std.sync.poison.rwlock.RwLockReadGuard T → Result T
 
 @[rust_fun
   "std::sync::poison::rwlock::{core::ops::deref::DerefMut<std::sync::poison::rwlock::RwLockWriteGuard<'0, @T>, @T>}::deref_mut"]
-opaque std.sync.poison.rwlock.RwLockWriteGuard.deref_mut {T : Type _} :
+opaque std.sync.poison.rwlock.RwLockWriteGuard.Insts.CoreOpsDerefDerefMut.deref_mut {T : Type _} :
   std.sync.poison.rwlock.RwLockWriteGuard T →
     Result (T × (T → std.sync.poison.rwlock.RwLockWriteGuard T))
 
 /-- `{:?}` on a poisoned lock. Like every `Debug` impl in this library, the formatter is
 passed through and the call succeeds: formatted text is not modelled. -/
 @[expose, rust_fun "std::sync::poison::{core::fmt::Debug<std::sync::poison::PoisonError<@T>>}::fmt"]
-def std.sync.poison.PoisonError.fmt {T : Type _} (_ : std.sync.poison.PoisonError T)
+def std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt {T : Type _} (_ : std.sync.poison.PoisonError T)
   (fmt : core.fmt.Formatter) :
   Result (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
   .ok (.Ok (), fmt)
 
 /-- Trait instance -/
 @[expose, reducible, rust_trait_impl "core::fmt::Debug<std::sync::poison::PoisonError<@T>>"]
-def core.fmt.DebugPoisonError (T : Type _) : core.fmt.Debug (std.sync.poison.PoisonError T) := {
-  fmt := std.sync.poison.PoisonError.fmt
+def std.sync.poison.PoisonError.Insts.CoreFmtDebug (T : Type _) : core.fmt.Debug (std.sync.poison.PoisonError T) := {
+  fmt := std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt
 }
 
 /-! ## OnceLock -/
