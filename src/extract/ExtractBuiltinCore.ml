@@ -103,6 +103,13 @@ let mk_fun ?(keep_params : bool list option = None)
   in
   (rust_name, f)
 
+(** A builtin constant, as the Lean library declares one with [@[rust_const]].
+    The generated [ExtractBuiltinLean.lean_builtin_consts] calls this; the
+    pattern is parsed later, by [ExtractBuiltin.mk_builtin_globals_map]. *)
+let mk_global ?(can_fail = true) (rust_name : string) (extract_name : string) :
+    Pure.builtin_global_info =
+  { rust_name; extract_name; can_fail }
+
 let mk_type ?(keep_params : bool list option = None)
     ?(kind : type_variant_kind = KOpaque) ?(mut_regions : int list = [])
     ?(prefix_variant_names : bool = true) (rust_name : string)

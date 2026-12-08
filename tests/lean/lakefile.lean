@@ -10,6 +10,7 @@ package «tests» {}
 @[default_target] lean_lib Adt
 @[default_target] lean_lib AdtBorrows
 @[default_target] lean_lib ArcModel
+@[default_target] lean_lib ArcSwapBoundary
 @[default_target] lean_lib Arrays
 @[default_target] lean_lib ArraysDefs
 @[default_target] lean_lib ArraySliceIndex
@@ -38,12 +39,15 @@ package «tests» {}
 @[default_target] lean_lib Discriminant
 @[default_target] lean_lib Drop
 @[default_target] lean_lib DropBug
+@[default_target] lean_lib DupParentClauses
 @[default_target] lean_lib Dyn
 @[default_target] lean_lib DynamicSize
 @[default_target] lean_lib FnPtrGeneric
 @[default_target] lean_lib FromTo
+@[default_target] lean_lib FsBoundary
 @[default_target] lean_lib GenericUnitOutput
 @[default_target] lean_lib Hashmap
+@[default_target] lean_lib HashmapModel
 @[default_target] lean_lib HigherRankedTraitBounds
 @[default_target] lean_lib Into
 @[default_target] lean_lib Issue1043IteratorMethods
@@ -113,8 +117,10 @@ package «tests» {}
 @[default_target] lean_lib StepOverflowing
 @[default_target] lean_lib StringChars
 @[default_target] lean_lib SwitchTest
+@[default_target] lean_lib SyncBoundary
 @[default_target] lean_lib TargetFeatures
 @[default_target] lean_lib Traits
 @[default_target] lean_lib Tutorial
 @[default_target] lean_lib Vec
 @[default_target] lean_lib VecIter
+@[default_target] lean_lib WeakBoundary
