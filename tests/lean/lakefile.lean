@@ -38,10 +38,12 @@ package «tests» {}
 @[default_target] lean_lib Discriminant
 @[default_target] lean_lib Drop
 @[default_target] lean_lib DropBug
+@[default_target] lean_lib DupParentClauses
 @[default_target] lean_lib Dyn
 @[default_target] lean_lib DynamicSize
 @[default_target] lean_lib FnPtrGeneric
 @[default_target] lean_lib FromTo
+@[default_target] lean_lib FsBoundary
 @[default_target] lean_lib GenericUnitOutput
 @[default_target] lean_lib Hashmap
 @[default_target] lean_lib HigherRankedTraitBounds

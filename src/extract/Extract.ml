@@ -2726,6 +2726,35 @@ let extract_global_decl (ctx : extraction_ctx) (fmt : F.formatter)
   | Some global -> extract_global_decl_aux ctx fmt global body interface
   | None -> ()
 
+(** Number the repeats in a list of derived clause names, keeping the first.
+
+    Two parent clauses can name the same trait: [ZeroablePrimitive] requires
+    [Copy] of [Self] and of its associated type [NonZeroInner], and both derive
+    the name [markerCopyInst]. With short record field names nothing else tells
+    them apart, so Lean got a structure with two fields of one name and rejected
+    it. *)
+let number_repeated_clause_names (names : ('a * string) list) :
+    ('a * string) list =
+  let fresh seen name =
+    (* Bounded: [seen] is finite, so some index below its size plus two is free. *)
+    let rec go i =
+      let candidate = name ^ string_of_int i in
+      if Collections.StringSet.mem candidate seen then go (i + 1) else candidate
+    in
+    go 1
+  in
+  let _, renamed =
+    List.fold_left
+      (fun (seen, acc) (id, name) ->
+        let name =
+          if Collections.StringSet.mem name seen then fresh seen name else name
+        in
+        (Collections.StringSet.add name seen, (id, name) :: acc))
+      (Collections.StringSet.empty, [])
+      names
+  in
+  List.rev renamed
+
 (** Similar to {!extract_trait_decl_register_names} *)
 let extract_trait_decl_register_parent_clause_names (ctx : extraction_ctx)
     (trait_decl : trait_decl)
@@ -2734,16 +2763,19 @@ let extract_trait_decl_register_parent_clause_names (ctx : extraction_ctx)
   let clause_names =
     match builtin_info with
     | None ->
-        List.map
-          (fun (c : trait_param) ->
-            let name = ctx_compute_trait_parent_clause_name ctx trait_decl c in
-            (* Add a prefix if necessary *)
-            let name =
-              if !record_fields_short_names then name
-              else ctx_compute_trait_decl_name ctx trait_decl ^ name
-            in
-            (c.clause_id, name))
-          trait_decl.parent_clauses
+        number_repeated_clause_names
+          (List.map
+             (fun (c : trait_param) ->
+               let name =
+                 ctx_compute_trait_parent_clause_name ctx trait_decl c
+               in
+               (* Add a prefix if necessary *)
+               let name =
+                 if !record_fields_short_names then name
+                 else ctx_compute_trait_decl_name ctx trait_decl ^ name
+               in
+               (c.clause_id, name))
+             trait_decl.parent_clauses)
     | Some info ->
         [%cassert] trait_decl.item_meta.span
           (List.length trait_decl.parent_clauses
