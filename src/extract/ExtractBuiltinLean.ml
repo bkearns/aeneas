@@ -179,13 +179,13 @@ let lean_builtin_types =
       ~mut_regions:[ 0 ];
     (* file: "Aeneas/Std/StringIter.lean", line: 9 *)
     mk_type "core::str::iter::Chars" "core.str.iter.Chars";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 63 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 66 *)
     mk_type "core::sync::atomic::Atomic" "core.sync.atomic.Atomic";
     (* file: "Aeneas/Std/Core/Atomic.lean", line: 8 *)
     mk_type "core::sync::atomic::AtomicBool" "core.sync.atomic.AtomicBool";
     (* file: "Aeneas/Std/Core/Atomic.lean", line: 12 *)
     mk_type "core::sync::atomic::AtomicU32" "core.sync.atomic.AtomicU32";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 37 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 40 *)
     mk_type "core::sync::atomic::Ordering" "core.sync.atomic.Ordering"
       ~kind:
         (KEnum
@@ -196,10 +196,10 @@ let lean_builtin_types =
              ("AcqRel", Some "AcqRel");
              ("SeqCst", Some "SeqCst");
            ]);
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 49 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 52 *)
     mk_type "core::sync::atomic::private::Align1"
       "core.sync.atomic.private.Align1";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 56 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 59 *)
     mk_type "core::sync::atomic::private::Align8"
       "core.sync.atomic.private.Align8";
     (* file: "Aeneas/Std/Futures.lean", line: 30 *)
@@ -212,21 +212,21 @@ let lean_builtin_types =
     mk_type "futures_util::stream::stream::map::Map"
       "futures_util.stream.stream.map.Map"
       ~kind:(KStruct [ ("stream", Some "stream"); ("f", Some "f") ]);
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 267 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 270 *)
     mk_type "std::sync::once_lock::OnceLock" "std.sync.once_lock.OnceLock";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 162 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 165 *)
     mk_type "std::sync::poison::PoisonError" "std.sync.poison.PoisonError";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 169 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 172 *)
     mk_type "std::sync::poison::mutex::Mutex" "std.sync.poison.mutex.Mutex";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 176 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 179 *)
     mk_type "std::sync::poison::mutex::MutexGuard"
       "std.sync.poison.mutex.MutexGuard";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 203 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 206 *)
     mk_type "std::sync::poison::rwlock::RwLock" "std.sync.poison.rwlock.RwLock";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 210 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 213 *)
     mk_type "std::sync::poison::rwlock::RwLockReadGuard"
       "std.sync.poison.rwlock.RwLockReadGuard";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 217 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 220 *)
     mk_type "std::sync::poison::rwlock::RwLockWriteGuard"
       "std.sync.poison.rwlock.RwLockWriteGuard";
   ]
@@ -1386,142 +1386,142 @@ let lean_builtin_funs =
       "core.str.iter.IteratorChars.next";
     (* file: "Aeneas/Std/StringIter.lean", line: 31 *)
     mk_fun "core::str::{str}::chars" "core.str.Str.chars";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 82 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 85 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<bool, \
        core::sync::atomic::private::Align1<u8>>}::load"
       "core.sync.atomic.AtomicBoolAlign1U8.load";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 78 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 81 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<bool, \
        core::sync::atomic::private::Align1<u8>>}::new"
       "core.sync.atomic.AtomicBoolAlign1U8.new";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 87 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 90 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<bool, \
        core::sync::atomic::private::Align1<u8>>}::store"
       "core.sync.atomic.AtomicBoolAlign1U8.store";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 92 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 95 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<bool, \
        core::sync::atomic::private::Align1<u8>>}::swap"
       "core.sync.atomic.AtomicBoolAlign1U8.swap";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 116 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 119 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<u64, \
        core::sync::atomic::private::Align8<u64>>}::fetch_add"
       "core.sync.atomic.AtomicU64Align8U64.fetch_add";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 121 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 124 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<u64, \
        core::sync::atomic::private::Align8<u64>>}::fetch_sub"
       "core.sync.atomic.AtomicU64Align8U64.fetch_sub";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 101 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 104 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<u64, \
        core::sync::atomic::private::Align8<u64>>}::load"
       "core.sync.atomic.AtomicU64Align8U64.load";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 97 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 100 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<u64, \
        core::sync::atomic::private::Align8<u64>>}::new"
       "core.sync.atomic.AtomicU64Align8U64.new";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 106 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 109 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<u64, \
        core::sync::atomic::private::Align8<u64>>}::store"
       "core.sync.atomic.AtomicU64Align8U64.store";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 111 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 114 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<u64, \
        core::sync::atomic::private::Align8<u64>>}::swap"
       "core.sync.atomic.AtomicU64Align8U64.swap";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 146 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 149 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<usize, \
        core::sync::atomic::private::Align8<usize>>}::fetch_add"
       "core.sync.atomic.AtomicUsizeAlign8Usize.fetch_add";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 151 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 154 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<usize, \
        core::sync::atomic::private::Align8<usize>>}::fetch_sub"
       "core.sync.atomic.AtomicUsizeAlign8Usize.fetch_sub";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 131 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 134 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<usize, \
        core::sync::atomic::private::Align8<usize>>}::load"
       "core.sync.atomic.AtomicUsizeAlign8Usize.load";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 126 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 129 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<usize, \
        core::sync::atomic::private::Align8<usize>>}::new"
       "core.sync.atomic.AtomicUsizeAlign8Usize.new";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 136 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 139 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<usize, \
        core::sync::atomic::private::Align8<usize>>}::store"
       "core.sync.atomic.AtomicUsizeAlign8Usize.store";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 141 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 144 *)
     mk_fun
       "core::sync::atomic::{core::sync::atomic::Atomic<usize, \
        core::sync::atomic::private::Align8<usize>>}::swap"
       "core.sync.atomic.AtomicUsizeAlign8Usize.swap";
     (* file: "Aeneas/Std/Std/Io.lean", line: 7 *)
     mk_fun "std::io::stdio::_print" "std.io.stdio._print";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 273 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 276 *)
     mk_fun "std::sync::once_lock::{std::sync::once_lock::OnceLock<@T>}::get"
       "std.sync.once_lock.OnceLock.get";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 283 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 286 *)
     mk_fun
       "std::sync::once_lock::{std::sync::once_lock::OnceLock<@T>}::get_or_init"
       "std.sync.once_lock.OnceLock.get_or_init";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 270 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 273 *)
     mk_fun "std::sync::once_lock::{std::sync::once_lock::OnceLock<@T>}::new"
       "std.sync.once_lock.OnceLock.new";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 277 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 280 *)
     mk_fun "std::sync::once_lock::{std::sync::once_lock::OnceLock<@T>}::set"
       "std.sync.once_lock.OnceLock.set";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 188 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 191 *)
     mk_fun
       "std::sync::poison::mutex::{core::ops::deref::Deref<std::sync::poison::mutex::MutexGuard<'0, \
        @T>, @T>}::deref"
       "std.sync.poison.mutex.MutexGuard.deref";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 193 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 196 *)
     mk_fun
       "std::sync::poison::mutex::{core::ops::deref::DerefMut<std::sync::poison::mutex::MutexGuard<'0, \
        @T>, @T>}::deref_mut"
       "std.sync.poison.mutex.MutexGuard.deref_mut";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 182 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 185 *)
     mk_fun
       "std::sync::poison::mutex::{std::sync::poison::mutex::Mutex<@T>}::lock"
       "std.sync.poison.mutex.Mutex.lock";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 179 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 182 *)
     mk_fun
       "std::sync::poison::mutex::{std::sync::poison::mutex::Mutex<@T>}::new"
       "std.sync.poison.mutex.Mutex.new";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 236 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 239 *)
     mk_fun
       "std::sync::poison::rwlock::{core::ops::deref::Deref<std::sync::poison::rwlock::RwLockReadGuard<'0, \
        @T>, @T>}::deref"
       "std.sync.poison.rwlock.RwLockReadGuard.deref";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 241 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 244 *)
     mk_fun
       "std::sync::poison::rwlock::{core::ops::deref::DerefMut<std::sync::poison::rwlock::RwLockWriteGuard<'0, \
        @T>, @T>}::deref_mut"
       "std.sync.poison.rwlock.RwLockWriteGuard.deref_mut";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 220 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 223 *)
     mk_fun
       "std::sync::poison::rwlock::{std::sync::poison::rwlock::RwLock<@T>}::new"
       "std.sync.poison.rwlock.RwLock.new";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 224 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 227 *)
     mk_fun
       "std::sync::poison::rwlock::{std::sync::poison::rwlock::RwLock<@T>}::read"
       "std.sync.poison.rwlock.RwLock.read";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 230 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 233 *)
     mk_fun
       "std::sync::poison::rwlock::{std::sync::poison::rwlock::RwLock<@T>}::write"
       "std.sync.poison.rwlock.RwLock.write";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 249 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 252 *)
     mk_fun
       "std::sync::poison::{core::fmt::Debug<std::sync::poison::PoisonError<@T>>}::fmt"
       "std.sync.poison.PoisonError.fmt";
@@ -1838,7 +1838,7 @@ let lean_builtin_trait_impls =
     mk_trait_impl "core::fmt::Debug<i8>" "core.fmt.DebugI8";
     (* file: "Aeneas/Std/Scalar/Fmt.lean", line: 141 *)
     mk_trait_impl "core::fmt::Debug<isize>" "core.fmt.DebugIsize";
-    (* file: "Aeneas/Std/Std/Sync.lean", line: 256 *)
+    (* file: "Aeneas/Std/Std/Sync.lean", line: 259 *)
     mk_trait_impl "core::fmt::Debug<std::sync::poison::PoisonError<@T>>"
       "core.fmt.DebugPoisonError";
     (* file: "Aeneas/Std/Scalar/Fmt.lean", line: 70 *)

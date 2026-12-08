@@ -19,6 +19,9 @@ occurs inside an opaque type constructor. Unfolding to a carrier keeps such type
 cost is that `Mutex T` and `Mutex U` are the same Lean type. That loses typing, not
 soundness: no operation says anything about the value inside.
 
+Every type parameter is universe-polymorphic, as the `sorry` stubs these replace were: ferrosa
+keeps `Arc<dyn Fn ..>` (a type in `Type (u+1)`) inside `OnceLock<RwLock<Vec<..>>>`.
+
 The one exception is `Debug` for `PoisonError`, modelled like every other `Debug` impl here. What changes is that the code around them elaborates
 and can be reasoned about on its own terms.
 -/
@@ -47,21 +50,21 @@ module note on nested inductives. -/
 opaque core.sync.atomic.private.Align1State : Type
 
 @[expose, rust_type "core::sync::atomic::private::Align1" (body := .opaque)]
-def core.sync.atomic.private.Align1 (_T : Type) : Type := core.sync.atomic.private.Align1State
+def core.sync.atomic.private.Align1 (_T : Type _) : Type := core.sync.atomic.private.Align1State
 
 /-- The state behind `core::sync::atomic::private::Align8`. It does not mention the type parameters: see the
 module note on nested inductives. -/
 opaque core.sync.atomic.private.Align8State : Type
 
 @[expose, rust_type "core::sync::atomic::private::Align8" (body := .opaque)]
-def core.sync.atomic.private.Align8 (_T : Type) : Type := core.sync.atomic.private.Align8State
+def core.sync.atomic.private.Align8 (_T : Type _) : Type := core.sync.atomic.private.Align8State
 
 /-- The state behind `core::sync::atomic::Atomic`. It does not mention the type parameters: see the
 module note on nested inductives. -/
 opaque core.sync.atomic.AtomicState : Type
 
 @[expose, rust_type "core::sync::atomic::Atomic" (body := .opaque)]
-def core.sync.atomic.Atomic (_T : Type) (_Storage : Type) : Type := core.sync.atomic.AtomicState
+def core.sync.atomic.Atomic (_T : Type _) (_Storage : Type _) : Type := core.sync.atomic.AtomicState
 
 /-- `Atomic<bool>`. -/
 abbrev core.sync.atomic.AtomicBoolModel :=
@@ -160,39 +163,39 @@ module note on nested inductives. -/
 opaque std.sync.poison.PoisonErrorState : Type
 
 @[expose, rust_type "std::sync::poison::PoisonError" (body := .opaque)]
-def std.sync.poison.PoisonError (_T : Type) : Type := std.sync.poison.PoisonErrorState
+def std.sync.poison.PoisonError (_T : Type _) : Type := std.sync.poison.PoisonErrorState
 
 /-- The state behind `std::sync::poison::mutex::Mutex`. It does not mention the type parameters: see the
 module note on nested inductives. -/
 opaque std.sync.poison.mutex.MutexState : Type
 
 @[expose, rust_type "std::sync::poison::mutex::Mutex" (body := .opaque)]
-def std.sync.poison.mutex.Mutex (_T : Type) : Type := std.sync.poison.mutex.MutexState
+def std.sync.poison.mutex.Mutex (_T : Type _) : Type := std.sync.poison.mutex.MutexState
 
 /-- The state behind `std::sync::poison::mutex::MutexGuard`. It does not mention the type parameters: see the
 module note on nested inductives. -/
 opaque std.sync.poison.mutex.MutexGuardState : Type
 
 @[expose, rust_type "std::sync::poison::mutex::MutexGuard" (body := .opaque)]
-def std.sync.poison.mutex.MutexGuard (_T : Type) : Type := std.sync.poison.mutex.MutexGuardState
+def std.sync.poison.mutex.MutexGuard (_T : Type _) : Type := std.sync.poison.mutex.MutexGuardState
 
 @[rust_fun "std::sync::poison::mutex::{std::sync::poison::mutex::Mutex<@T>}::new"]
-opaque std.sync.poison.mutex.Mutex.new {T : Type} : T → Result (std.sync.poison.mutex.Mutex T)
+opaque std.sync.poison.mutex.Mutex.new {T : Type _} : T → Result (std.sync.poison.mutex.Mutex T)
 
 @[rust_fun "std::sync::poison::mutex::{std::sync::poison::mutex::Mutex<@T>}::lock"]
-opaque std.sync.poison.mutex.Mutex.lock {T : Type} :
+opaque std.sync.poison.mutex.Mutex.lock {T : Type _} :
   std.sync.poison.mutex.Mutex T → Result (core.result.Result
     (std.sync.poison.mutex.MutexGuard T)
     (std.sync.poison.PoisonError (std.sync.poison.mutex.MutexGuard T)))
 
 @[rust_fun
   "std::sync::poison::mutex::{core::ops::deref::Deref<std::sync::poison::mutex::MutexGuard<'0, @T>, @T>}::deref"]
-opaque std.sync.poison.mutex.MutexGuard.deref {T : Type} :
+opaque std.sync.poison.mutex.MutexGuard.deref {T : Type _} :
   std.sync.poison.mutex.MutexGuard T → Result T
 
 @[rust_fun
   "std::sync::poison::mutex::{core::ops::deref::DerefMut<std::sync::poison::mutex::MutexGuard<'0, @T>, @T>}::deref_mut"]
-opaque std.sync.poison.mutex.MutexGuard.deref_mut {T : Type} :
+opaque std.sync.poison.mutex.MutexGuard.deref_mut {T : Type _} :
   std.sync.poison.mutex.MutexGuard T →
     Result (T × (T → std.sync.poison.mutex.MutexGuard T))
 
@@ -201,60 +204,60 @@ module note on nested inductives. -/
 opaque std.sync.poison.rwlock.RwLockState : Type
 
 @[expose, rust_type "std::sync::poison::rwlock::RwLock" (body := .opaque)]
-def std.sync.poison.rwlock.RwLock (_T : Type) : Type := std.sync.poison.rwlock.RwLockState
+def std.sync.poison.rwlock.RwLock (_T : Type _) : Type := std.sync.poison.rwlock.RwLockState
 
 /-- The state behind `std::sync::poison::rwlock::RwLockReadGuard`. It does not mention the type parameters: see the
 module note on nested inductives. -/
 opaque std.sync.poison.rwlock.RwLockReadGuardState : Type
 
 @[expose, rust_type "std::sync::poison::rwlock::RwLockReadGuard" (body := .opaque)]
-def std.sync.poison.rwlock.RwLockReadGuard (_T : Type) : Type := std.sync.poison.rwlock.RwLockReadGuardState
+def std.sync.poison.rwlock.RwLockReadGuard (_T : Type _) : Type := std.sync.poison.rwlock.RwLockReadGuardState
 
 /-- The state behind `std::sync::poison::rwlock::RwLockWriteGuard`. It does not mention the type parameters: see the
 module note on nested inductives. -/
 opaque std.sync.poison.rwlock.RwLockWriteGuardState : Type
 
 @[expose, rust_type "std::sync::poison::rwlock::RwLockWriteGuard" (body := .opaque)]
-def std.sync.poison.rwlock.RwLockWriteGuard (_T : Type) : Type := std.sync.poison.rwlock.RwLockWriteGuardState
+def std.sync.poison.rwlock.RwLockWriteGuard (_T : Type _) : Type := std.sync.poison.rwlock.RwLockWriteGuardState
 
 @[rust_fun "std::sync::poison::rwlock::{std::sync::poison::rwlock::RwLock<@T>}::new"]
-opaque std.sync.poison.rwlock.RwLock.new {T : Type} :
+opaque std.sync.poison.rwlock.RwLock.new {T : Type _} :
   T → Result (std.sync.poison.rwlock.RwLock T)
 
 @[rust_fun "std::sync::poison::rwlock::{std::sync::poison::rwlock::RwLock<@T>}::read"]
-opaque std.sync.poison.rwlock.RwLock.read {T : Type} :
+opaque std.sync.poison.rwlock.RwLock.read {T : Type _} :
   std.sync.poison.rwlock.RwLock T → Result (core.result.Result
     (std.sync.poison.rwlock.RwLockReadGuard T)
     (std.sync.poison.PoisonError (std.sync.poison.rwlock.RwLockReadGuard T)))
 
 @[rust_fun "std::sync::poison::rwlock::{std::sync::poison::rwlock::RwLock<@T>}::write"]
-opaque std.sync.poison.rwlock.RwLock.write {T : Type} :
+opaque std.sync.poison.rwlock.RwLock.write {T : Type _} :
   std.sync.poison.rwlock.RwLock T → Result (core.result.Result
     (std.sync.poison.rwlock.RwLockWriteGuard T)
     (std.sync.poison.PoisonError (std.sync.poison.rwlock.RwLockWriteGuard T)))
 
 @[rust_fun
   "std::sync::poison::rwlock::{core::ops::deref::Deref<std::sync::poison::rwlock::RwLockReadGuard<'0, @T>, @T>}::deref"]
-opaque std.sync.poison.rwlock.RwLockReadGuard.deref {T : Type} :
+opaque std.sync.poison.rwlock.RwLockReadGuard.deref {T : Type _} :
   std.sync.poison.rwlock.RwLockReadGuard T → Result T
 
 @[rust_fun
   "std::sync::poison::rwlock::{core::ops::deref::DerefMut<std::sync::poison::rwlock::RwLockWriteGuard<'0, @T>, @T>}::deref_mut"]
-opaque std.sync.poison.rwlock.RwLockWriteGuard.deref_mut {T : Type} :
+opaque std.sync.poison.rwlock.RwLockWriteGuard.deref_mut {T : Type _} :
   std.sync.poison.rwlock.RwLockWriteGuard T →
     Result (T × (T → std.sync.poison.rwlock.RwLockWriteGuard T))
 
 /-- `{:?}` on a poisoned lock. Like every `Debug` impl in this library, the formatter is
 passed through and the call succeeds: formatted text is not modelled. -/
 @[expose, rust_fun "std::sync::poison::{core::fmt::Debug<std::sync::poison::PoisonError<@T>>}::fmt"]
-def std.sync.poison.PoisonError.fmt {T : Type} (_ : std.sync.poison.PoisonError T)
+def std.sync.poison.PoisonError.fmt {T : Type _} (_ : std.sync.poison.PoisonError T)
   (fmt : core.fmt.Formatter) :
   Result (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
   .ok (.Ok (), fmt)
 
 /-- Trait instance -/
 @[expose, reducible, rust_trait_impl "core::fmt::Debug<std::sync::poison::PoisonError<@T>>"]
-def core.fmt.DebugPoisonError (T : Type) : core.fmt.Debug (std.sync.poison.PoisonError T) := {
+def core.fmt.DebugPoisonError (T : Type _) : core.fmt.Debug (std.sync.poison.PoisonError T) := {
   fmt := std.sync.poison.PoisonError.fmt
 }
 
@@ -265,23 +268,23 @@ module note on nested inductives. -/
 opaque std.sync.once_lock.OnceLockState : Type
 
 @[expose, rust_type "std::sync::once_lock::OnceLock" (body := .opaque)]
-def std.sync.once_lock.OnceLock (_T : Type) : Type := std.sync.once_lock.OnceLockState
+def std.sync.once_lock.OnceLock (_T : Type _) : Type := std.sync.once_lock.OnceLockState
 
 @[rust_fun "std::sync::once_lock::{std::sync::once_lock::OnceLock<@T>}::new"]
-opaque std.sync.once_lock.OnceLock.new (T : Type) : Result (std.sync.once_lock.OnceLock T)
+opaque std.sync.once_lock.OnceLock.new (T : Type _) : Result (std.sync.once_lock.OnceLock T)
 
 @[rust_fun "std::sync::once_lock::{std::sync::once_lock::OnceLock<@T>}::get"]
-opaque std.sync.once_lock.OnceLock.get {T : Type} :
+opaque std.sync.once_lock.OnceLock.get {T : Type _} :
   std.sync.once_lock.OnceLock T → Result (Option T)
 
 @[rust_fun "std::sync::once_lock::{std::sync::once_lock::OnceLock<@T>}::set"]
-opaque std.sync.once_lock.OnceLock.set {T : Type} :
+opaque std.sync.once_lock.OnceLock.set {T : Type _} :
   std.sync.once_lock.OnceLock T → T → Result (core.result.Result Unit T)
 
 /-- Opaque even though `get` is visible: another thread can fill the lock between a `get`
 that saw it empty and this call, so `get_or_init` may return a value `f` never produced. -/
 @[rust_fun "std::sync::once_lock::{std::sync::once_lock::OnceLock<@T>}::get_or_init"]
-opaque std.sync.once_lock.OnceLock.get_or_init {T F : Type}
+opaque std.sync.once_lock.OnceLock.get_or_init {T : Type _} {F : Type _}
   (fnOnceInst : core.ops.function.FnOnce F Unit T) :
   std.sync.once_lock.OnceLock T → F → Result T
 

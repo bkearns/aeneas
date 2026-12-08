@@ -93,3 +93,11 @@ pub struct Node {
 pub fn has_next(node: &Node) -> bool {
     node.next.get().is_some()
 }
+
+/// A trait object inside the boundary types, as ferrosa's file-read hooks are kept.
+/// `dyn Fn` lives in a higher universe, so this checks that the models are universe-polymorphic.
+pub type Hooks = OnceLock<RwLock<Vec<std::sync::Arc<dyn Fn(u32) -> bool>>>>;
+
+pub fn no_hooks() -> Hooks {
+    OnceLock::new()
+}

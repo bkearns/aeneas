@@ -211,5 +211,18 @@ def has_next (node : Node) : Result Bool := do
   let o ← std.sync.once_lock.OnceLock.get node.next
   ok (core.option.Option.is_some o)
 
+/-- [sync_boundary::no_hooks]:
+    Source: 'tests/src/sync_boundary.rs', lines 101:0-103:1
+    Visibility: public -/
+def no_hooks
+  :
+  Result (std.sync.once_lock.OnceLock (std.sync.poison.rwlock.RwLock
+    (alloc.vec.Vec (alloc.sync.Arc (Dyn (fun _dyn => core.ops.function.Fn _dyn
+    Std.U32 Bool))))))
+  := do
+  std.sync.once_lock.OnceLock.new (std.sync.poison.rwlock.RwLock (alloc.vec.Vec
+    (alloc.sync.Arc (Dyn (fun _dyn => core.ops.function.Fn _dyn Std.U32
+    Bool)))))
+
 end sync_boundary
 end
