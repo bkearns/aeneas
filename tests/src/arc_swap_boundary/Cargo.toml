@@ -1,0 +1,13 @@
+[package]
+name = "arc_swap_boundary"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "arc_swap_boundary"
+path = "src/arc_swap_boundary.rs"
+
+# The version ferrosa locks. Vendored under vendor/, so the build needs no network (the nix
+# check runs without one); see .cargo/config.toml.
+[dependencies]
+arc-swap = "=1.9.1"
