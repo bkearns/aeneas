@@ -10,7 +10,10 @@ A proof about a caller holds for any value these could return; nothing is claime
 What is kept as aeneas emits it: the traits (`RefCnt`, `Strategy`, `InnerStrategy`,
 `Protected`, `CaS`, `AsRaw`, `Config`) and their impls. They are structures of operations, and
 the operations they hold are the opaque functions below. `DefaultConfig` is a unit struct, so
-its `Default` is a value model (`ok ()`), which is exact.
+its `Default` is a value model (`ok ()`), which is exact. So is its `USE_FAST`
+(`ok true`, as arc-swap 1.9.1 sets it): aeneas extracted that constant's value
+before this model existed, and an opaque one would claim less than the code it
+replaces.
 
 The declarations below were produced by aeneas from `tests/src/arc_swap_boundary` (arc-swap
 1.9.1, the version ferrosa locks) and then made opaque, so their names and trait-clause shapes
@@ -475,11 +478,10 @@ def arc_swap.strategy.hybrid.DefaultConfig.Insts.CoreDefaultDefault :
 
 /-- [arc_swap::strategy::hybrid::{impl arc_swap::strategy::hybrid::Config for arc_swap::strategy::hybrid::DefaultConfig}::USE_FAST]
     Name pattern: [arc_swap::strategy::hybrid::{arc_swap::strategy::hybrid::Config<arc_swap::strategy::hybrid::DefaultConfig>}::USE_FAST] -/
-@[rust_const
+@[expose, rust_const
   "arc_swap::strategy::hybrid::{arc_swap::strategy::hybrid::Config<arc_swap::strategy::hybrid::DefaultConfig>}::USE_FAST"]
-opaque
-  arc_swap.strategy.hybrid.DefaultConfig.Insts.Arc_swapStrategyHybridConfig.USE_FAST
-  : Result Bool
+def arc_swap.strategy.hybrid.DefaultConfig.Insts.Arc_swapStrategyHybridConfig.USE_FAST
+  : Result Bool := ok true
 
 /-- Trait implementation: [arc_swap::strategy::hybrid::{impl arc_swap::strategy::hybrid::Config for arc_swap::strategy::hybrid::DefaultConfig}]
     Name pattern: [arc_swap::strategy::hybrid::Config<arc_swap::strategy::hybrid::DefaultConfig>] -/
