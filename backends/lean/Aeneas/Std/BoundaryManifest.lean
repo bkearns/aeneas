@@ -240,7 +240,44 @@ meta def boundaryModels : List (String × List String) := [
   ("std.sync.once_lock.OnceLock.new", ["std.sync.once_lock.OnceLock"]),
   ("std.sync.once_lock.OnceLock.get", ["std.sync.once_lock.OnceLock"]),
   ("std.sync.once_lock.OnceLock.set", ["std.sync.once_lock.OnceLock"]),
-  ("std.sync.once_lock.OnceLock.get_or_init", ["std.sync.once_lock.OnceLock"])
+  ("std.sync.once_lock.OnceLock.get_or_init", ["std.sync.once_lock.OnceLock"]),
+  -- std::fs, std::path, std::ffi::OsStr, std::io::Error (Aeneas/Std/Std/Fs.lean)
+  ("core.io.error.Error", []),
+  ("std.ffi.os_str.OsStr", []),
+  ("std.fs.File", []),
+  ("std.fs.Metadata", []),
+  ("std.fs.OpenOptions", []),
+  ("std.path.Path", []),
+  ("std.path.PathBuf", []),
+  ("Str.Insts.CoreConvertAsRefOsStr.as_ref", ["std.ffi.os_str.OsStr"]),
+  ("std.fs.read", ["core.io.error.Error", "std.path.Path"]),
+  ("std.fs.write", ["core.io.error.Error", "std.path.Path"]),
+  ("std.fs.File.open", ["core.io.error.Error", "std.fs.File", "std.path.Path"]),
+  ("std.fs.File.create", ["core.io.error.Error", "std.fs.File", "std.path.Path"]),
+  ("std.fs.File.set_len", ["core.io.error.Error", "std.fs.File"]),
+  ("std.fs.OpenOptions.new", ["std.fs.OpenOptions"]),
+  ("std.fs.OpenOptions.read", ["std.fs.OpenOptions"]),
+  ("std.fs.OpenOptions.write", ["std.fs.OpenOptions"]),
+  ("std.fs.OpenOptions.create", ["std.fs.OpenOptions"]),
+  ("std.fs.OpenOptions.open",
+    ["core.io.error.Error",
+     "std.fs.File",
+     "std.fs.OpenOptions",
+     "std.path.Path"]),
+  ("std.fs.Metadata.len", ["std.fs.Metadata"]),
+  ("std.fs.remove_file", ["core.io.error.Error", "std.path.Path"]),
+  ("std.fs.metadata", ["core.io.error.Error", "std.fs.Metadata", "std.path.Path"]),
+  ("std.fs.rename", ["core.io.error.Error", "std.path.Path"]),
+  ("std.fs.create_dir_all", ["core.io.error.Error", "std.path.Path"]),
+  ("std.path.PathBuf.Insts.CoreConvertFromString.from", ["std.path.PathBuf"]),
+  ("std.path.PathBuf.Insts.CoreOpsDerefDerefPath.deref", ["std.path.Path", "std.path.PathBuf"]),
+  ("std.path.Path.new", ["std.ffi.os_str.OsStr", "std.path.Path"]),
+  ("std.path.Path.to_path_buf", ["std.path.Path", "std.path.PathBuf"]),
+  ("std.path.Path.parent", ["std.path.Path"]),
+  ("std.path.Path.file_name", ["std.ffi.os_str.OsStr", "std.path.Path"]),
+  ("std.path.Path.join", ["std.path.Path", "std.path.PathBuf"]),
+  ("std.path.Path.exists", ["std.path.Path"]),
+  ("Str.Insts.CoreConvertAsRefPath.as_ref", ["std.path.Path"])
 ]
 
 /-- Library definitions whose bodies reach a boundary model, as extracted code writes them, each
@@ -249,7 +286,15 @@ meta def boundaryUsers : List (String × List String) := [
   ("std.sync.poison.PoisonError.Insts.CoreFmtDebug",
     ["std.sync.poison.PoisonError",
      "std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt"]),
-  ("std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt", ["std.sync.poison.PoisonError"])
+  ("std.sync.poison.PoisonError.Insts.CoreFmtDebug.fmt", ["std.sync.poison.PoisonError"]),
+  ("Str.Insts.CoreConvertAsRefOsStr",
+    ["Str.Insts.CoreConvertAsRefOsStr.as_ref",
+     "std.ffi.os_str.OsStr"]),
+  ("Str.Insts.CoreConvertAsRefPath", ["Str.Insts.CoreConvertAsRefPath.as_ref", "std.path.Path"]),
+  ("std.path.Path.Insts.CoreConvertAsRefPath",
+    ["std.path.Path",
+     "std.path.Path.Insts.CoreConvertAsRefPath.as_ref"]),
+  ("std.path.Path.Insts.CoreConvertAsRefPath.as_ref", ["std.path.Path"])
 ]
 
 run_cmd do
