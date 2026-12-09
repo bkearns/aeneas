@@ -1735,8 +1735,24 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
     | FunGroup (RecGroup ids) -> "functions " ^ fun_names ids
     | TypeGroup _ -> "a type declaration group"
     | GlobalGroup _ -> "a global"
-    | TraitDeclGroup _ -> "a trait declaration group"
-    | TraitImplGroup _ -> "a trait implementation group"
+    | TraitDeclGroup g ->
+        "trait declarations "
+        ^ String.concat ", "
+            (List.map
+               (fun id ->
+                 match TraitDeclId.Map.find_opt id ctx.crate.trait_decls with
+                 | Some d -> name_to_string ctx.trans_ctx d.item_meta.name
+                 | None -> TraitDeclId.to_string id)
+               (Charon.GAstUtils.g_declaration_group_to_list g))
+    | TraitImplGroup g ->
+        "trait implementations "
+        ^ String.concat ", "
+            (List.map
+               (fun id ->
+                 match TraitImplId.Map.find_opt id ctx.crate.trait_impls with
+                 | Some d -> name_to_string ctx.trans_ctx d.item_meta.name
+                 | None -> TraitImplId.to_string id)
+               (Charon.GAstUtils.g_declaration_group_to_list g))
     | MixedGroup _ -> "a mixed declaration group"
   in
   List.iter
