@@ -2576,6 +2576,12 @@ let extract_global_decl_body_gen (span : Meta.span) (ctx : extraction_ctx)
       | Lean -> if with_do then ":= do" else ":="
     in
     F.pp_print_string fmt eq);
+  (* Lean: a constant nobody models is a hole, like a function nobody models (see the opaque case
+     of [extract_fun_decl_gen]). It used to be printed with no body at all, so the doc comment of
+     the next declaration was a parse error and the constant did not exist. *)
+  if is_opaque && backend () = Lean then (
+    F.pp_print_space fmt ();
+    F.pp_print_string fmt ":= sorry");
   (* Close ": TYPE =" box (depth=2) *)
   F.pp_close_box fmt ();
   (* Close "QUALIF NAME : TYPE =" box (depth=1) *)
