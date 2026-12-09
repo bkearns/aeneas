@@ -16,8 +16,14 @@ impl Ser for Point {
     }
 }
 
+/// Generic over the trait, so `write` passes `Point`'s implementation as an instance: the
+/// instance is extracted, as a hole of its type.
+pub fn emit<T: Ser, S: Sink>(t: &T, sink: S) -> Result<S::Ok, S::Error> {
+    t.ser(sink)
+}
+
 pub fn write<S: Sink>(p: &Point, sink: S) -> Result<S::Ok, S::Error> {
-    p.ser(sink)
+    emit(p, sink)
 }
 
 pub fn sum(p: &Point) -> u32 {

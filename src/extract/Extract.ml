@@ -3588,7 +3588,8 @@ let extract_trait_impl ?(hole = false) (ctx : extraction_ctx)
   (* Open the box for the name + generics *)
   F.pp_open_hovbox fmt ctx.indent_incr;
   (* Lean only: we have a special elaboration if the impl is recursive *)
-  (if is_rec then (
+  (* A hole has no fields to tie together, and [impl_def] requires a structure. *)
+  (if is_rec && not hole then (
      F.pp_print_string fmt "impl_def";
      F.pp_print_space fmt ())
    else

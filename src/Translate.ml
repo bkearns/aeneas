@@ -1294,9 +1294,17 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
       List.fold_left
         (fun acc (dg : declaration_group) ->
           match dg with
-          | TraitDeclGroup (RecGroup ids)
-            when not (List.for_all (trait_decl_is_builtin ctx) ids) ->
-              List.fold_left (fun acc id -> TraitDeclId.Set.add id acc) acc ids
+          | TraitDeclGroup (RecGroup ids) ->
+              (* A trait whose translation failed is not in [trans_trait_decls]; the boundary
+                 code above already emits it as a hole if it is used. *)
+              List.fold_left
+                (fun acc id ->
+                  if
+                    TraitDeclId.Map.mem id ctx.trans_trait_decls
+                    && not (trait_decl_is_builtin ctx id)
+                  then TraitDeclId.Set.add id acc
+                  else acc)
+                acc ids
           | _ -> acc)
         TraitDeclId.Set.empty
         (Option.get ctx.crate.declarations)
@@ -1399,6 +1407,14 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
           export_global id
     | GlobalGroup (RecGroup _ids) ->
         [%craise_opt_span] None "Mutually recursive globals are not supported"
+    | TraitDeclGroup (RecGroup ids) when Config.backend () = Lean ->
+        (* See [holed_traits]: the translated, non-builtin members become holes. *)
+        if config.extract_trait_decls && config.extract_transparent then
+          List.iter
+            (fun id ->
+              if TraitDeclId.Set.mem id holed_traits then
+                export_trait_decl ~hole:true fmt config ctx id true false)
+            ids
     | TraitDeclGroup (RecGroup ids) ->
         (* Only print the warning if we actually extract the group *)
         let extract =
@@ -1432,14 +1448,7 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
                ^ String.concat "\n" decls);
             (* We still extract something so that the user can look at it and
              eventually fix it *)
-            (* Lean has no forward references, so a group whose declarations mention each other
-               only elaborates inside a [mutual] block, where each may refer to the others. *)
-            if Config.backend () = Lean then
-              List.iter
-                (fun id ->
-                  export_trait_decl ~hole:true fmt config ctx id true false)
-                ids
-            else List.iter (fun id -> export_trait_decl_group id) ids;
+            List.iter (fun id -> export_trait_decl_group id) ids;
             (* Extra info is not part of the recursive group, so it goes after the block. *)
             List.iter (fun id -> export_trait_decl_group_extra_info id) ids)
     | TraitDeclGroup (NonRecGroup id) ->
