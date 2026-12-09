@@ -147,6 +147,8 @@ jobs:
             LEAN_PKG="$PWD/backends/lean" bash tests/regression/elaborates.sh hashmap-iter
           nix develop --command env AENEAS="$package/bin/aeneas" CHARON="$package/bin/charon" \
             LEAN_PKG="$PWD/backends/lean" bash tests/regression/elaborates.sh opaque-const
+          nix develop --command env AENEAS="$package/bin/aeneas" CHARON="$package/bin/charon" \
+            LEAN_PKG="$PWD/backends/lean" bash tests/regression/elaborates.sh trait-method-dropped
       - if: >-
           needs.diff_lean_files.outputs.check_lean == 'true' ||
           needs.diff_lean_files.outputs.check_extract_builtin == 'true'
