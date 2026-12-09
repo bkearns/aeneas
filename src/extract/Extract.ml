@@ -3143,8 +3143,9 @@ let extract_trait_decl_method_items (ctx : extraction_ctx) (fmt : F.formatter)
     extract_admit fmt
 
 (** Extract a trait declaration *)
-let extract_trait_decl (ctx : extraction_ctx) (fmt : F.formatter)
-    (decl : trait_decl) : unit =
+let extract_trait_decl ?(hole = false) (ctx : extraction_ctx)
+    (fmt : F.formatter) (decl : trait_decl) : unit =
+  [%sanity_check] decl.item_meta.span ((not hole) || backend () = Lean);
   (* Retrieve the trait name *)
   let decl_name = ctx_get_trait_decl decl.item_meta.span decl.def_id ctx in
   (* Add a break before *)
@@ -3201,10 +3202,12 @@ let extract_trait_decl (ctx : extraction_ctx) (fmt : F.formatter)
      else [ "(consts := [" ^ String.concat ", " (add_quotes consts) ^ "])" ]
    in
    (* TODO: default methods *)
-   extract_attributes decl.item_meta.span ctx fmt decl.item_meta.name None []
-     "rust_trait"
-     (parent_clauses @ types @ consts)
-     ~is_external:(not decl.item_meta.is_local));
+   (* A hole is a [def], not a structure: [rust_trait] describes the structure's fields. *)
+   if not hole then
+     extract_attributes decl.item_meta.span ctx fmt decl.item_meta.name None []
+       "rust_trait"
+       (parent_clauses @ types @ consts)
+       ~is_external:(not decl.item_meta.is_local));
   (* Open two outer boxes for the definition, so that whenever possible it gets printed on
      one line and indents are correct.
 
@@ -3227,7 +3230,7 @@ let extract_trait_decl (ctx : extraction_ctx) (fmt : F.formatter)
   if backend () = FStar && not is_empty then (
     F.pp_print_string fmt "noeq";
     F.pp_print_space fmt ());
-  F.pp_print_string fmt qualif;
+  F.pp_print_string fmt (if hole then "def" else qualif);
   F.pp_print_space fmt ();
   F.pp_print_string fmt decl_name;
   (* Print the generics *)
@@ -3270,7 +3273,12 @@ let extract_trait_decl (ctx : extraction_ctx) (fmt : F.formatter)
     cg_params trait_clauses;
 
   F.pp_print_space fmt ();
-  if is_empty && backend () = FStar then (
+  if hole then (
+    (* Same parameters as the structure would have, so every use applies it the same way. *)
+    F.pp_print_string fmt ": Type := sorry";
+    (* The box for the name + generics *)
+    F.pp_close_box fmt ())
+  else if is_empty && backend () = FStar then (
     F.pp_print_string fmt "= unit";
     (* Outer box *)
     F.pp_close_box fmt ())
@@ -3513,8 +3521,9 @@ let extract_trait_impl_method_items (ctx : extraction_ctx) (fmt : F.formatter)
       extract_admit fmt)
 
 (** Extract a trait implementation *)
-let extract_trait_impl (ctx : extraction_ctx) (fmt : F.formatter)
-    ~(is_rec : bool) (impl : trait_impl) : unit =
+let extract_trait_impl ?(hole = false) (ctx : extraction_ctx)
+    (fmt : F.formatter) ~(is_rec : bool) (impl : trait_impl) : unit =
+  [%sanity_check] impl.item_meta.span ((not hole) || backend () = Lean);
   [%ltrace name_to_string ctx impl.item_meta.name];
   let span = impl.item_meta.span in
   (* Retrieve the impl name *)
@@ -3633,7 +3642,12 @@ let extract_trait_impl (ctx : extraction_ctx) (fmt : F.formatter)
   let is_empty = trait_impl_is_empty impl in
 
   F.pp_print_space fmt ();
-  if is_empty && backend () = FStar then (
+  if hole then (
+    F.pp_print_string fmt ":= sorry";
+    (* The box for the name + generics, then the inner of the two outer boxes *)
+    F.pp_close_box fmt ();
+    F.pp_close_box fmt ())
+  else if is_empty && backend () = FStar then (
     F.pp_print_string fmt "= ()";
     (* Outer box *)
     F.pp_close_box fmt ())

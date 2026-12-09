@@ -1159,9 +1159,9 @@ let trait_impl_is_builtin (ctx : gen_ctx) (id : Pure.trait_impl_id) : bool =
       Option.is_some builtin_info
 
 (** Export a trait declaration. *)
-let export_trait_decl (fmt : Format.formatter) (_config : gen_config)
-    (ctx : gen_ctx) (trait_decl_id : Pure.trait_decl_id) (extract_decl : bool)
-    (extract_extra_info : bool) : unit =
+let export_trait_decl ?(hole = false) (fmt : Format.formatter)
+    (_config : gen_config) (ctx : gen_ctx) (trait_decl_id : Pure.trait_decl_id)
+    (extract_decl : bool) (extract_extra_info : bool) : unit =
   let trait_decl =
     [%silent_unwrap_opt_span] None
       (TraitDeclId.Map.find_opt trait_decl_id ctx.trans_trait_decls)
@@ -1170,23 +1170,23 @@ let export_trait_decl (fmt : Format.formatter) (_config : gen_config)
   if not (trait_decl_is_builtin ctx trait_decl_id) then (
     let ctx = { ctx with trait_decl_id = Some trait_decl.def_id } in
     if extract_decl then (
-      Extract.extract_trait_decl ctx fmt trait_decl;
+      Extract.extract_trait_decl ~hole ctx fmt trait_decl;
       EmitJson.record_trait_decl_if_enabled ctx trait_decl);
     if extract_extra_info then
       Extract.extract_trait_decl_extra_info ctx fmt trait_decl)
   else ()
 
 (** Export a trait implementation. *)
-let export_trait_impl (fmt : Format.formatter) (_config : gen_config)
-    (ctx : gen_ctx) ~(is_rec : bool) (trait_impl_id : Pure.trait_impl_id) : unit
-    =
+let export_trait_impl ?(hole = false) (fmt : Format.formatter)
+    (_config : gen_config) (ctx : gen_ctx) ~(is_rec : bool)
+    (trait_impl_id : Pure.trait_impl_id) : unit =
   (* Lookup the definition *)
   let trait_impl =
     [%silent_unwrap_opt_span] None
       (TraitImplId.Map.find_opt trait_impl_id ctx.trans_trait_impls)
   in
   if not (trait_impl_is_builtin ctx trait_impl_id) then (
-    Extract.extract_trait_impl ctx fmt ~is_rec trait_impl;
+    Extract.extract_trait_impl ~hole ctx fmt ~is_rec trait_impl;
     EmitJson.record_trait_impl_if_enabled ctx trait_impl)
 
 (** Print [print] into a formatter of its own; [Some text] if it completed,
@@ -1276,9 +1276,75 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
   *)
   (* [fmt] is a parameter, not the enclosing one: each group is printed into its own formatter
      first (see the loop at the end), so a group that fails half-way leaves nothing behind. *)
+  (* A trait in a recursive trait-declaration group has no Lean form. serde's traits are the case
+     that matters: [Serialize::serialize] takes a [Serializer], whose methods take a [Serialize],
+     and the [de] side cycles through [Deserializer], [Visitor] and [MapAccess]. Each trait takes
+     the next as a function argument, a negative occurrence the kernel rejects in any encoding, so
+     the [mutual] block of structures failed, and every later mention of the traits was an unknown
+     identifier (44 + 44 + 25 + 24 + 18 + 17 in ferrosa-graph alone).
+
+     Each such trait is emitted instead as a type former with a [sorry] body and the same
+     parameters, under its doc comment; an implementation of one as [sorry] of its type; and a
+     declaration that names one directly (a derived [serialize], a default method of the trait)
+     as its signature with a [sorry] body, because its body projects methods out of a type that
+     has none. The code elaborates and each gap is counted as a [sorry] where it is. *)
+  let holed_traits : TraitDeclId.Set.t =
+    if Config.backend () <> Lean then TraitDeclId.Set.empty
+    else
+      List.fold_left
+        (fun acc (dg : declaration_group) ->
+          match dg with
+          | TraitDeclGroup (RecGroup ids)
+            when not (List.for_all (trait_decl_is_builtin ctx) ids) ->
+              List.fold_left (fun acc id -> TraitDeclId.Set.add id acc) acc ids
+          | _ -> acc)
+        TraitDeclId.Set.empty
+        (Option.get ctx.crate.declarations)
+  in
+  let holed_users : LlbcAstUtils.AnyDeclIdSet.t =
+    TraitDeclId.Set.fold
+      (fun id acc ->
+        match
+          LlbcAstUtils.AnyDeclIdMap.find_opt (IdTraitDecl id)
+            ctx.trans_ctx.graph_of_uses.graph
+        with
+        | None -> acc
+        | Some users ->
+            Deps.ItemInfoSet.fold
+              (fun (user : Deps.item_info) acc ->
+                LlbcAstUtils.AnyDeclIdSet.add user.id acc)
+              users acc)
+      holed_traits LlbcAstUtils.AnyDeclIdSet.empty
+  in
+  if not (TraitDeclId.Set.is_empty holed_traits) then
+    [%warn_opt_span] None
+      ("Recursive trait declarations have no Lean form; extracting "
+      ^ string_of_int (TraitDeclId.Set.cardinal holed_traits)
+      ^ " as holes, and "
+      ^ string_of_int (LlbcAstUtils.AnyDeclIdSet.cardinal holed_users)
+      ^ " declarations that use them with sorry bodies or values");
+  let uses_holed_trait id : bool =
+    LlbcAstUtils.AnyDeclIdSet.mem id holed_users
+  in
+  let as_hole (pf : pure_fun_translation) : pure_fun_translation =
+    { f = { pf.f with body = None }; loops = []; bodies = [] }
+  in
+  let hole_if_uses_holed (pf : pure_fun_translation) : pure_fun_translation =
+    if uses_holed_trait (IdFun pf.f.def_id) then as_hole pf else pf
+  in
+  let impl_is_holed (id : trait_impl_id) : bool =
+    uses_holed_trait (IdTraitImpl id)
+    ||
+    match TraitImplId.Map.find_opt id ctx.trans_trait_impls with
+    | Some impl ->
+        TraitDeclId.Set.mem impl.impl_trait.trait_decl_id holed_traits
+    | None -> false
+  in
   let export_decl_group (fmt : Format.formatter) (dg : declaration_group) : unit
       =
-    let export_functions_group = export_functions_group fmt config ctx in
+    let export_functions_group pfs =
+      export_functions_group fmt config ctx (List.map hole_if_uses_holed pfs)
+    in
     let export_global = export_global fmt config ctx in
     let export_types_group = export_types_group fmt config ctx in
     let export_trait_decl_group id =
@@ -1287,7 +1353,9 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
     let export_trait_decl_group_extra_info id =
       export_trait_decl fmt config ctx id false true
     in
-    let export_trait_impl ~is_rec = export_trait_impl fmt config ctx ~is_rec in
+    let export_trait_impl ~is_rec id =
+      export_trait_impl ~hole:(impl_is_holed id) fmt config ctx ~is_rec id
+    in
     match dg with
     | TypeGroup (NonRecGroup id) ->
         if config.extract_types then export_types_group false [ id ]
@@ -1366,15 +1434,12 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
              eventually fix it *)
             (* Lean has no forward references, so a group whose declarations mention each other
                only elaborates inside a [mutual] block, where each may refer to the others. *)
-            let mutual = Config.backend () = Lean in
-            if mutual then (
-              Format.pp_print_string fmt "mutual";
-              Format.pp_print_break fmt 0 0);
-            List.iter (fun id -> export_trait_decl_group id) ids;
-            if mutual then (
-              Format.pp_print_break fmt 0 0;
-              Format.pp_print_string fmt "end";
-              Format.pp_print_break fmt 0 0);
+            if Config.backend () = Lean then
+              List.iter
+                (fun id ->
+                  export_trait_decl ~hole:true fmt config ctx id true false)
+                ids
+            else List.iter (fun id -> export_trait_decl_group id) ids;
             (* Extra info is not part of the recursive group, so it goes after the block. *)
             List.iter (fun id -> export_trait_decl_group_extra_info id) ids)
     | TraitDeclGroup (NonRecGroup id) ->
@@ -1580,7 +1645,13 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
               else None
             in
             match args with
-            | None -> ()
+            | None ->
+                (* Not silent: every use of the instance is then an unknown identifier, and this
+                   line says why. *)
+                [%warn_opt_span] None
+                  ("No hole emitted for the instance " ^ impl_name
+                 ^ ": its trait arguments have no Lean spelling, so every use \
+                    of it is an unknown identifier")
             | Some args ->
                 Format.pp_open_hvbox fmt 0;
                 Format.pp_print_string fmt
@@ -1600,9 +1671,6 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
      and none of the loop or body helpers the real body would have used. *)
   let export_decl_group_hole (fmt : Format.formatter) (dg : declaration_group) :
       unit =
-    let as_hole (pf : pure_fun_translation) : pure_fun_translation =
-      { f = { pf.f with body = None }; loops = []; bodies = [] }
-    in
     let funs ids =
       List.filter_map
         (fun id -> ExtractBase.ctx_lookup_fun_decl_info ctx id)
@@ -1637,7 +1705,11 @@ let extract_definitions (fmt : Format.formatter) (config : gen_config)
           (fun pf -> export_functions_group fmt config ctx [ as_hole pf ])
           (funs fun_ids);
         if config.extract_trait_impls && config.extract_transparent then
-          List.iter (export_trait_impl fmt config ctx ~is_rec:false) impl_ids
+          List.iter
+            (fun id ->
+              export_trait_impl ~hole:(impl_is_holed id) fmt config ctx
+                ~is_rec:false id)
+            impl_ids
     | _ -> [%craise_opt_span] None "no hole form for this declaration group"
   in
   let describe (dg : declaration_group) : string =
