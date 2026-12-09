@@ -52,6 +52,10 @@ let lean_builtin_types =
     mk_type "core::fmt::rt::Argument" "core.fmt.rt.Argument";
     (* file: "Aeneas/Std/Std/Fs.lean", line: 75 *)
     mk_type "core::io::error::Error" "core.io.error.Error";
+    (* file: "Aeneas/Std/Core/IterAdapters.lean", line: 144 *)
+    mk_type "core::iter::adapters::chain::Chain"
+      "core.iter.adapters.chain.Chain"
+      ~kind:(KStruct [ ("a", Some "a"); ("b", Some "b") ]);
     (* file: "Aeneas/Std/Core/IterAdapters.lean", line: 32 *)
     mk_type "core::iter::adapters::copied::Copied"
       "core.iter.adapters.copied.Copied"
@@ -875,6 +879,11 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/Discriminant.lean", line: 28 *)
     mk_fun "core::intrinsics::discriminant_value"
       "core.intrinsics.discriminant_value";
+    (* file: "Aeneas/Std/Core/IterAdapters.lean", line: 171 *)
+    mk_fun
+      "core::iter::adapters::chain::{core::iter::traits::iterator::Iterator<core::iter::adapters::chain::Chain<@A, \
+       @B>, @Clause0_Item>}::next"
+      "core.iter.adapters.chain.Chain.Insts.CoreIterTraitsIteratorIterator.next";
     (* file: "Aeneas/Std/Core/IterAdapters.lean", line: 95 *)
     mk_fun
       "core::iter::adapters::copied::{core::iter::traits::iterator::Iterator<core::iter::adapters::copied::Copied<@I>, \
@@ -1150,6 +1159,9 @@ let lean_builtin_funs =
       "core::iter::traits::collect::{core::iter::traits::collect::IntoIterator<@I, \
        @Item, @I>}::into_iter"
       "core.iter.traits.collect.IntoIterator.Blanket.into_iter";
+    (* file: "Aeneas/Std/Core/IterAdapters.lean", line: 149 *)
+    mk_fun "core::iter::traits::iterator::Iterator::chain"
+      "core.iter.traits.iterator.Iterator.chain.default";
     (* file: "Aeneas/Std/Core/Iter.lean", line: 203 *)
     mk_fun "core::iter::traits::iterator::Iterator::collect"
       "core.iter.traits.iterator.Iterator.collect.default";
@@ -2407,6 +2419,11 @@ let lean_builtin_trait_impls =
        @A>, @T>"
       "core.iter.traits.iterator.IteratorVecIntoIter"
       ~keep_params:(Some [ true; false ]);
+    (* file: "Aeneas/Std/Core/IterAdapters.lean", line: 188 *)
+    mk_trait_impl
+      "core::iter::traits::iterator::Iterator<core::iter::adapters::chain::Chain<@A, \
+       @B>, @Clause0_Item>"
+      "core.iter.adapters.chain.Chain.Insts.CoreIterTraitsIteratorIterator";
     (* file: "Aeneas/Std/Core/IterAdapters.lean", line: 128 *)
     mk_trait_impl
       "core::iter::traits::iterator::Iterator<core::iter::adapters::copied::Copied<@I>, \

@@ -136,6 +136,66 @@ def core.iter.adapters.copied.Copied.Insts.CoreIterTraitsIteratorIterator
     IteratorInst markerCopyInst
 }
 
+/-! ## `chain`
+
+Rust's `Chain` holds both halves as options and clears the first once it is exhausted, so a
+later `next` goes straight to the second. -/
+
+@[rust_type "core::iter::adapters::chain::Chain"]
+structure core.iter.adapters.chain.Chain (A : Type u) (B : Type v) where
+  a : Option A
+  b : Option B
+
+@[rust_fun "core::iter::traits::iterator::Iterator::chain"]
+def core.iter.traits.iterator.Iterator.chain.default
+  {Self : Type _} {U : Type _} {Clause0_Item : Type _} {Clause1_IntoIter : Type _}
+  (_IteratorInst : core.iter.traits.iterator.Iterator Self Clause0_Item)
+  (IntoIteratorInst : core.iter.traits.collect.IntoIterator U Clause0_Item Clause1_IntoIter) :
+  Self → U → Result (core.iter.adapters.chain.Chain Self Clause1_IntoIter) :=
+  fun self other => do
+    let b ← IntoIteratorInst.into_iter other
+    ok ⟨some self, some b⟩
+
+/-- The second half's step: the first half is already exhausted (and cleared). -/
+def core.iter.adapters.chain.Chain.next_b
+  {A : Type _} {B : Type _} {Clause0_Item : Type _}
+  (IteratorBInst : core.iter.traits.iterator.Iterator B Clause0_Item)
+  (b : Option B) :
+  Result ((Option Clause0_Item) × (core.iter.adapters.chain.Chain A B)) :=
+  match b with
+  | none => ok (none, ⟨none, none⟩)
+  | some b => do
+    let (opt, b) ← IteratorBInst.next b
+    ok (opt, ⟨none, some b⟩)
+
+@[rust_fun
+  "core::iter::adapters::chain::{core::iter::traits::iterator::Iterator<core::iter::adapters::chain::Chain<@A, @B>, @Clause0_Item>}::next"]
+def core.iter.adapters.chain.Chain.Insts.CoreIterTraitsIteratorIterator.next
+  {A : Type _} {B : Type _} {Clause0_Item : Type _}
+  (IteratorAInst : core.iter.traits.iterator.Iterator A Clause0_Item)
+  (IteratorBInst : core.iter.traits.iterator.Iterator B Clause0_Item) :
+  core.iter.adapters.chain.Chain A B →
+    Result ((Option Clause0_Item) × (core.iter.adapters.chain.Chain A B)) :=
+  fun self =>
+    match self.a with
+    | none => core.iter.adapters.chain.Chain.next_b IteratorBInst self.b
+    | some a => do
+      let (opt, a) ← IteratorAInst.next a
+      match opt with
+      | some x => ok (some x, ⟨some a, self.b⟩)
+      | none => core.iter.adapters.chain.Chain.next_b IteratorBInst self.b
+
+@[reducible, rust_trait_impl
+  "core::iter::traits::iterator::Iterator<core::iter::adapters::chain::Chain<@A, @B>, @Clause0_Item>"]
+def core.iter.adapters.chain.Chain.Insts.CoreIterTraitsIteratorIterator
+  {A : Type _} {B : Type _} {Clause0_Item : Type _}
+  (IteratorAInst : core.iter.traits.iterator.Iterator A Clause0_Item)
+  (IteratorBInst : core.iter.traits.iterator.Iterator B Clause0_Item) :
+  core.iter.traits.iterator.Iterator (core.iter.adapters.chain.Chain A B) Clause0_Item := {
+  next := core.iter.adapters.chain.Chain.Insts.CoreIterTraitsIteratorIterator.next
+    IteratorAInst IteratorBInst
+}
+
 /-! ## Tests
 
 `Filter::next` skips rejected items and stops at the end.
@@ -199,5 +259,25 @@ example :
     core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator.next
       listIter doubleFn ⟨[], double⟩ = ok (none, ⟨[], double⟩) := by
   simp [core.iter.adapters.map.Map.Insts.CoreIterTraitsIteratorIterator.next, listIter]
+
+/-! `Chain::next` takes from the first half, then clears it and takes from the second. -/
+
+example :
+    core.iter.adapters.chain.Chain.Insts.CoreIterTraitsIteratorIterator.next
+      listIter listIter ⟨some [1], some [2]⟩ = ok (some 1, ⟨some [], some [2]⟩) := by
+  simp [core.iter.adapters.chain.Chain.Insts.CoreIterTraitsIteratorIterator.next,
+    core.iter.adapters.chain.Chain.next_b, listIter]
+
+example :
+    core.iter.adapters.chain.Chain.Insts.CoreIterTraitsIteratorIterator.next
+      listIter listIter ⟨some [], some [2, 3]⟩ = ok (some 2, ⟨none, some [3]⟩) := by
+  simp [core.iter.adapters.chain.Chain.Insts.CoreIterTraitsIteratorIterator.next,
+    core.iter.adapters.chain.Chain.next_b, listIter]
+
+example :
+    core.iter.adapters.chain.Chain.Insts.CoreIterTraitsIteratorIterator.next
+      listIter listIter ⟨none, some []⟩ = ok (none, ⟨none, some []⟩) := by
+  simp [core.iter.adapters.chain.Chain.Insts.CoreIterTraitsIteratorIterator.next,
+    core.iter.adapters.chain.Chain.next_b, listIter]
 
 end Aeneas.Std
